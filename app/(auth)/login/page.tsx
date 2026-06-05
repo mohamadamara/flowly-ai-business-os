@@ -1,0 +1,103 @@
+'use client'
+
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { FormEvent, useMemo, useState } from 'react'
+import { createClient } from '@/lib/supabase/client'
+
+export default function LoginPage() {
+  const router = useRouter()
+  const supabase = useMemo(() => createClient(), [])
+
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setError('')
+
+    if (!email || !password) {
+      setError('Please fill in all fields')
+      return
+    }
+
+    setLoading(true)
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    })
+
+    if (signInError) {
+      setError(signInError.message)
+      setLoading(false)
+      return
+    }
+
+    router.push('/dashboard')
+    router.refresh()
+  }
+
+  return (
+    <div className="w-full max-w-[400px] rounded-2xl border border-white/10 bg-[#0E0E1A] p-8">
+      <h1 className="text-2xl font-bold text-white" style={{ fontFamily: "'Syne', sans-serif" }}>
+        Welcome back
+      </h1>
+      <p className="mt-2 text-sm text-white/45">Sign in to your Flowly account</p>
+
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <div>
+          <label className="mb-1.5 block text-[13px] text-white/60">Email</label>
+          <input
+            type="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full rounded-xl border border-white/10 bg-[#141422] px-4 py-3 text-white placeholder:text-white/25 outline-none transition focus:border-[#00B4FF]"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-[13px] text-white/60">Password</label>
+          <input
+            type="password"
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full rounded-xl border border-white/10 bg-[#141422] px-4 py-3 text-white placeholder:text-white/25 outline-none transition focus:border-[#00B4FF]"
+          />
+        </div>
+
+        {error ? (
+          <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-[13px] text-red-400">
+            {error}
+          </div>
+        ) : null}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white disabled:opacity-70"
+          style={{ background: 'linear-gradient(135deg, #00B4FF, #7B2FFF)' }}
+        >
+          {loading ? (
+            <>
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+              Signing in...
+            </>
+          ) : (
+            'Sign in'
+          )}
+        </button>
+      </form>
+
+      <p className="mt-4 text-center text-[13px] text-white/40">
+        Don&apos;t have an account?{' '}
+        <Link href="/signup" className="font-medium text-[#00B4FF]">
+          Sign up
+        </Link>
+      </p>
+    </div>
+  )
+}

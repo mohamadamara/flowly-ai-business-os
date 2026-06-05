@@ -1,0 +1,40 @@
+'use client'
+import { useEffect } from 'react'
+import { X, CheckCircle, AlertCircle, Info } from 'lucide-react'
+
+interface ToastProps {
+  message: string
+  type: 'success' | 'error' | 'info'
+  onClose: () => void
+}
+
+export default function Toast({ message, type, onClose }: ToastProps) {
+  useEffect(() => {
+    const timer = setTimeout(onClose, 3000)
+    return () => clearTimeout(timer)
+  }, [onClose])
+
+  const styles = {
+    success: 'border-green-500/30 text-green-400',
+    error: 'border-red-500/30 text-red-400',
+    info: 'border-[#00B4FF]/30 text-[#00B4FF]',
+  }
+
+  const icons = {
+    success: CheckCircle,
+    error: AlertCircle,
+    info: Info,
+  }
+
+  const Icon = icons[type]
+
+  return (
+    <div className={`fixed bottom-4 right-4 z-50 flex items-center gap-3 bg-[#0E0E1A] border ${styles[type]} rounded-xl px-5 py-3 shadow-xl animate-slide-up`}>
+      <Icon size={16} />
+      <span className="text-white text-sm">{message}</span>
+      <button onClick={onClose} className="text-white/30 hover:text-white ml-2">
+        <X size={14} />
+      </button>
+    </div>
+  )
+}
