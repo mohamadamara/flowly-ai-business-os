@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
       .eq('customer_id', customer_id)
       .order('created_at', { ascending: false })
       .limit(1)
-      .single()
+      .maybeSingle()
 
     const message = await generateReengagementMessage(
       business,

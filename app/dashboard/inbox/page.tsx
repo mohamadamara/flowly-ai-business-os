@@ -72,6 +72,7 @@ export default function InboxPage() {
             })
           } else {
             const conv = convMap.get(phone)!
+            conv.lastMessage = msg
             if (msg.read_at === null && msg.direction === 'inbound') {
               conv.unreadCount++
             }
@@ -88,7 +89,7 @@ export default function InboxPage() {
           .in('phone', phones)
         
         if (customers) {
-          for (const conv of convMap.values()) {
+          for (const conv of Array.from(convMap.values())) {
             const cust = customers.find(c => c.phone === conv.phone)
             if (cust) conv.customer = cust
           }
@@ -125,12 +126,15 @@ export default function InboxPage() {
         .eq('customer_phone', selectedPhone)
         .eq('direction', 'inbound')
         .is('read_at', null)
-
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
     }
 
     fetchMessages()
   }, [selectedPhone, business])
+
+  // Scroll to bottom when messages update
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages])
 
   // Filter conversations
   const filteredConversations = conversations.filter(conv => {

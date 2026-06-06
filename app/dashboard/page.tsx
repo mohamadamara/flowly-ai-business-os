@@ -234,14 +234,14 @@ export default async function DashboardHomePage() {
             <div className="rounded-2xl border border-white/10 bg-[#0E0E1A] px-5 py-8 text-center">
               <Calendar className="mx-auto text-white/30" />
               <p className="mt-3 text-sm text-white/70">No bookings today</p>
-              <button
-                type="button"
+              <Link
+                href="/dashboard/bookings"
                 className="mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-white"
                 style={{ background: 'linear-gradient(135deg, #00B4FF, #7B2FFF)' }}
               >
                 <Plus size={16} />
                 New Booking
-              </button>
+              </Link>
             </div>
           ) : (
             schedule.map((booking) => {
@@ -274,16 +274,16 @@ export default async function DashboardHomePage() {
           )}
         </div>
       </section>
-
+ 
       <section className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <button
-          type="button"
+        <Link
+          href="/dashboard/bookings"
           className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white"
           style={{ background: 'linear-gradient(135deg, #00B4FF, #7B2FFF)' }}
         >
           <Plus size={16} />
           New Booking
-        </button>
+        </Link>
 
         <Link
           href="/dashboard/invoices"
