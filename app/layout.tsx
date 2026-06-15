@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Flowly — AI Employee for Small Business',
-  description: 'Reply to customers, book appointments, send invoices — automatically.',
+  title: 'Flowly — The Operating System for Small Businesses',
+  description: 'Manage clients, projects, tasks, documents, and revenue — all in one simple workspace.',
 }
 
 export default function RootLayout({
@@ -16,9 +16,9 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
-      <body className="bg-[#080810] text-white antialiased" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+      <body className="bg-[#080810] text-white antialiased" style={{ fontFamily: "'Inter', sans-serif" }}>
         {children}
       </body>
     </html>

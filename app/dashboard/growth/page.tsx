@@ -19,13 +19,11 @@ export default function GrowthPage() {
   const [loading, setLoading] = useState(true)
 
   const [reengageMessages, setReengageMessages] = useState<Record<string, string>>({})
-  const [reengageGenerating, setReengageGenerating] = useState<Record<string, boolean>>({})
   const [reengageSending, setReengageSending] = useState<Record<string, boolean>>({})
   const [reengageSent, setReengageSent] = useState<Record<string, boolean>>({})
 
   const [selectedPromoCustomers, setSelectedPromoCustomers] = useState<Record<string, boolean>>({})
   const [promoMessage, setPromoMessage] = useState('')
-  const [promoGenerating, setPromoGenerating] = useState(false)
   const [promoSending, setPromoSending] = useState(false)
   const [promoProgress, setPromoProgress] = useState({ current: 0, total: 0, done: false })
 
@@ -115,23 +113,6 @@ export default function GrowthPage() {
     return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   }
 
-  async function generateReengageMessage(customerId: string) {
-    setReengageGenerating((prev) => ({ ...prev, [customerId]: true }))
-    try {
-      const res = await fetch('/api/ai/reengage', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ customer_id: customerId }),
-      })
-      const json = await res.json()
-      setReengageMessages((prev) => ({ ...prev, [customerId]: json.message || '' }))
-    } catch {
-      setReengageMessages((prev) => ({ ...prev, [customerId]: '' }))
-    } finally {
-      setReengageGenerating((prev) => ({ ...prev, [customerId]: false }))
-    }
-  }
-
   async function sendWhatsApp(customer: Customer) {
     if (!business || !customer.phone || !(reengageMessages[customer.id] || '').trim()) return
     setReengageSending((prev) => ({ ...prev, [customer.id]: true }))
@@ -150,24 +131,6 @@ export default function GrowthPage() {
       setReengageSent((prev) => ({ ...prev, [customer.id]: false }))
     } finally {
       setReengageSending((prev) => ({ ...prev, [customer.id]: false }))
-    }
-  }
-
-  async function generatePromoWithAI() {
-    if (!business) return
-    setPromoGenerating(true)
-    try {
-      const res = await fetch('/api/ai/promo', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ business_name: business.name, tone: business.ai_tone }),
-      })
-      const json = await res.json()
-      setPromoMessage(json.message || '')
-    } catch {
-      setPromoMessage('')
-    } finally {
-      setPromoGenerating(false)
     }
   }
 
@@ -265,21 +228,12 @@ export default function GrowthPage() {
                           <p className="text-xs text-white/50">Last visit: {formatDate(customer.last_visit)}</p>
                         </div>
                       </div>
-                      <button
-                        onClick={() => generateReengageMessage(customer.id)}
-                        disabled={!!reengageGenerating[customer.id]}
-                        className="px-5 py-2.5 rounded-xl text-white font-semibold text-sm disabled:opacity-60 inline-flex items-center gap-2"
-                        style={{ background: 'linear-gradient(135deg,#00B4FF,#7B2FFF)' }}
-                      >
-                        {reengageGenerating[customer.id] && <Loader2 size={14} className="animate-spin" />}
-                        {reengageGenerating[customer.id] ? 'Generating...' : 'Generate Message'}
-                      </button>
                     </div>
 
                     <textarea
                       value={reengageMessages[customer.id] || ''}
                       onChange={(e) => setReengageMessages((prev) => ({ ...prev, [customer.id]: e.target.value }))}
-                      placeholder="Generated AI message will appear here..."
+                      placeholder="Write a message to win this customer back..."
                       rows={3}
                       className="mt-3 bg-[#141422] border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-white/25 focus:border-[#00B4FF] outline-none transition-colors w-full"
                     />
@@ -332,18 +286,6 @@ export default function GrowthPage() {
               </div>
 
               <div>
-                <div className="mb-2 flex items-center gap-2">
-                  <button
-                    onClick={generatePromoWithAI}
-                    disabled={promoGenerating}
-                    className="px-5 py-2.5 rounded-xl text-white font-semibold text-sm disabled:opacity-60 inline-flex items-center gap-2"
-                    style={{ background: 'linear-gradient(135deg,#00B4FF,#7B2FFF)' }}
-                  >
-                    {promoGenerating && <Loader2 size={14} className="animate-spin" />}
-                    {promoGenerating ? 'Generating...' : 'Generate with AI'}
-                  </button>
-                </div>
-
                 <textarea
                   value={promoMessage}
                   onChange={(e) => setPromoMessage(e.target.value)}

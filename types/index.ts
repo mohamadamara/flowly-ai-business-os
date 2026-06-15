@@ -8,6 +8,10 @@ export type AiTone = 'friendly' | 'professional' | 'casual'
 
 export type BookingStatus = 'confirmed' | 'completed' | 'cancelled' | 'no-show'
 export type InvoiceStatus = 'draft' | 'sent' | 'paid' | 'overdue' | 'cancelled'
+export type ProjectStatus = 'planned' | 'in_progress' | 'review' | 'completed'
+export type ProjectPriority = 'low' | 'medium' | 'high'
+export type TaskStatus = 'todo' | 'in_progress' | 'done'
+export type TaskPriority = 'low' | 'medium' | 'high'
 export type CustomerTag = 'new' | 'regular' | 'vip' | 'lapsed' | 'at-risk'
 export type MessageDirection = 'inbound' | 'outbound'
 export type MessageChannel = 'whatsapp' | 'sms' | 'web'
@@ -78,6 +82,55 @@ export interface Booking {
   // joined
   customer?: Customer
   service?: Service
+}
+
+// ─────────────────────────────────────────────
+export interface Project {
+  id: string
+  business_id: string
+  customer_id: string | null
+  name: string
+  description: string | null
+  status: ProjectStatus
+  priority: ProjectPriority
+  deadline: string | null
+  created_at: string
+  updated_at: string
+  // joined
+  customer?: Customer
+}
+
+// ─────────────────────────────────────────────
+export interface Task {
+  id: string
+  business_id: string
+  project_id: string | null
+  title: string
+  description: string | null
+  status: TaskStatus
+  priority: TaskPriority
+  due_date: string | null
+  assigned_user: string | null
+  created_at: string
+  updated_at: string
+  // joined
+  project?: Project
+}
+
+// ─────────────────────────────────────────────
+export interface DocumentFile {
+  id: string
+  business_id: string
+  customer_id: string | null
+  project_id: string | null
+  name: string
+  file_path: string
+  file_type: string | null
+  size_bytes: number | null
+  created_at: string
+  // joined
+  customer?: Customer
+  project?: Project
 }
 
 // ─────────────────────────────────────────────

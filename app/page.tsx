@@ -1,119 +1,129 @@
 'use client'
 import Link from 'next/link'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import {
-  MessageSquare, Calendar, Receipt, TrendingUp,
-  Zap, Globe, Shield, ArrowRight, Check, Star, Menu, X
+  Users, FolderKanban, CheckSquare, FileText, Receipt, LayoutDashboard,
+  Zap, ArrowRight, Check, Menu, X
 } from 'lucide-react'
 
 // ─────────────────────────────────────────────
-// Animated chat messages that simulate AI
+// Dashboard preview mockup — replaces the old
+// WhatsApp chat demo. Shows what Flowly is now:
+// a workspace for clients, projects & revenue.
 // ─────────────────────────────────────────────
-const chatMessages = [
-  { from: 'customer', text: 'Hi! Are you free Saturday at 2pm?' },
-  { from: 'ai', text: 'Saturday 2pm works! Shall I confirm a haircut for you? That\'s $35, takes about 30 min 💈' },
-  { from: 'customer', text: 'Yes please!' },
-  { from: 'ai', text: 'Done! You\'re booked for Saturday 2pm. See you then! 🎉' },
+const previewTasks = [
+  { title: 'Send proposal to Northwind', status: 'In Progress', color: '#00B4FF' },
+  { title: 'Review brand assets', status: 'Todo', color: 'rgba(255,255,255,0.4)' },
+  { title: 'Invoice #1042 follow-up', status: 'Done', color: '#22c55e' },
 ]
 
-function AnimatedChat() {
-  const [visible, setVisible] = useState(0)
-
-  useEffect(() => {
-    if (visible >= chatMessages.length) {
-      const reset = setTimeout(() => setVisible(0), 2000)
-      return () => clearTimeout(reset)
-    }
-    const t = setTimeout(() => setVisible(v => v + 1), 1200)
-    return () => clearTimeout(t)
-  }, [visible])
-
+function DashboardPreview() {
   return (
-    <div className="space-y-3">
-      {chatMessages.slice(0, visible).map((msg, i) => (
-        <div
-          key={i}
-          className={`flex ${msg.from === 'customer' ? 'justify-start' : 'justify-end'} animate-slide-up`}
-        >
-          <div className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
-            msg.from === 'customer'
-              ? 'bg-[#1C1C30] text-white/80 rounded-tl-sm'
-              : 'bg-gradient-to-r from-[#00B4FF] to-[#7B2FFF] text-white rounded-tr-sm'
-          }`}>
-            {msg.from === 'ai' && (
-              <div className="text-[10px] text-white/60 mb-1 font-semibold tracking-wider">
-                FLOWLY AI
-              </div>
-            )}
-            {msg.text}
+    <div className="rounded-[20px] border border-white/10 bg-[#0E0E1A] overflow-hidden shadow-2xl"
+      style={{ boxShadow: '0 0 80px rgba(0,180,255,0.1), 0 0 40px rgba(123,47,255,0.1)' }}>
+
+      {/* Window top bar */}
+      <div className="flex items-center justify-between px-5 py-3 border-b border-white/5">
+        <div className="flex items-center gap-2">
+          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-[#00B4FF] to-[#7B2FFF] flex items-center justify-center">
+            <span className="text-white font-bold text-[11px] font-syne">F</span>
           </div>
+          <span className="text-sm font-medium text-white/80">Dashboard</span>
         </div>
-      ))}
-      {visible < chatMessages.length && (
-        <div className={`flex ${chatMessages[visible]?.from === 'ai' ? 'justify-end' : 'justify-start'}`}>
-          <div className="px-4 py-3 rounded-2xl bg-[#1C1C30]">
-            <div className="flex gap-1">
-              {[0,1,2].map(i => (
-                <div key={i} className="w-1.5 h-1.5 rounded-full bg-white/30 animate-bounce"
-                  style={{ animationDelay: `${i * 0.15}s` }} />
-              ))}
+        <div className="flex gap-1.5">
+          {['#FF6B6B', '#FFC542', '#22c55e'].map(c => (
+            <div key={c} className="w-2.5 h-2.5 rounded-full" style={{ background: c, opacity: 0.7 }} />
+          ))}
+        </div>
+      </div>
+
+      {/* Stat cards */}
+      <div className="grid grid-cols-3 gap-3 px-5 pt-5">
+        {[
+          { label: 'Revenue', value: '$12.4k', accent: '#7B2FFF' },
+          { label: 'Clients', value: '28', accent: '#00B4FF' },
+          { label: 'Projects', value: '6', accent: '#00B4FF' },
+        ].map(s => (
+          <div key={s.label} className="rounded-xl border border-white/8 bg-[#141422] px-3 py-3">
+            <div className="text-lg font-bold text-white font-syne">{s.value}</div>
+            <div className="text-[10px] text-white/40 mt-0.5">{s.label}</div>
+            <div className="mt-2 h-1 rounded-full" style={{ background: `${s.accent}40` }}>
+              <div className="h-1 rounded-full" style={{ width: '65%', background: s.accent }} />
             </div>
           </div>
+        ))}
+      </div>
+
+      {/* Tasks due today */}
+      <div className="px-5 py-5">
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-white/40 mb-3">
+          Tasks due today
         </div>
-      )}
+        <div className="space-y-2">
+          {previewTasks.map((t, i) => (
+            <div key={i} className="flex items-center justify-between rounded-lg border border-white/5 bg-[#141422] px-3 py-2.5">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: t.color }} />
+                <span className="text-xs text-white/80 truncate">{t.title}</span>
+              </div>
+              <span className="text-[10px] text-white/40 flex-shrink-0 ml-2">{t.status}</span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }
 
 // ─────────────────────────────────────────────
-// Stats ticker
+// Value props (replaces fake messaging stats)
 // ─────────────────────────────────────────────
 const stats = [
-  { value: '3.2s', label: 'avg reply time' },
-  { value: '94%', label: 'messages handled by AI' },
-  { value: '$480', label: 'avg monthly saved per business' },
-  { value: '0', label: 'bookings missed while you work' },
+  { value: '6-in-1', label: 'tools in one workspace' },
+  { value: '1 hub', label: 'for your whole business' },
+  { value: '5 min', label: 'to get set up' },
+  { value: '$0', label: 'to start' },
 ]
 
 // ─────────────────────────────────────────────
-// Features
+// Features — the new core modules
 // ─────────────────────────────────────────────
 const features = [
   {
-    icon: MessageSquare,
+    icon: Users,
     color: '#00B4FF',
-    title: 'AI Inbox',
-    desc: 'Replies to every customer instantly — on WhatsApp, SMS, or web. In your voice. 24/7.',
+    title: 'Clients',
+    desc: 'Every client in one place — contact details, notes, files, invoices, and full activity history.',
   },
   {
-    icon: Calendar,
+    icon: FolderKanban,
     color: '#7B2FFF',
-    title: 'Auto Booking',
-    desc: 'Customers message, Flowly checks your calendar and confirms the appointment. No back-and-forth.',
+    title: 'Projects',
+    desc: 'Plan and track every project by status, priority, and deadline. Always know where work stands.',
+  },
+  {
+    icon: CheckSquare,
+    color: '#00B4FF',
+    title: 'Tasks',
+    desc: 'Break work into tasks, set due dates, assign owners, and never lose track of what comes next.',
+  },
+  {
+    icon: FileText,
+    color: '#7B2FFF',
+    title: 'Documents',
+    desc: 'Store contracts, proposals, and invoices securely — one document center for your whole business.',
   },
   {
     icon: Receipt,
     color: '#00B4FF',
-    title: 'Smart Invoices',
-    desc: 'Invoice sent the moment a job is done. Followed up at 3, 7, and 14 days if unpaid — automatically.',
+    title: 'Invoices & Revenue',
+    desc: 'Send invoices and see what’s paid, pending, and overdue at a glance — your money, organized.',
   },
   {
-    icon: TrendingUp,
+    icon: LayoutDashboard,
     color: '#7B2FFF',
-    title: 'Growth Tools',
-    desc: 'Re-engage lapsed customers, send promos, ask for reviews — all written by AI in your tone.',
-  },
-  {
-    icon: Globe,
-    color: '#00B4FF',
-    title: 'Works Globally',
-    desc: 'Any language. Any country. WhatsApp, SMS, or web chat. Your customers reach you their way.',
-  },
-  {
-    icon: Shield,
-    color: '#7B2FFF',
-    title: 'You Stay in Control',
-    desc: 'See every message. Jump in anytime. The AI handles the routine — you handle what matters.',
+    title: 'Business Dashboard',
+    desc: 'One live overview of revenue, active clients, open projects, and exactly what needs attention today.',
   },
 ]
 
@@ -125,7 +135,7 @@ const plans = [
     name: 'Starter',
     price: '$19',
     desc: 'Perfect for solo operators',
-    features: ['AI inbox replies', 'Booking calendar', 'Basic invoicing', 'Up to 50 customers/mo', 'WhatsApp + SMS'],
+    features: ['Up to 25 clients', 'Projects & tasks', 'Basic invoicing', 'Document storage', 'Single user'],
     cta: 'Start Free',
     highlighted: false,
   },
@@ -133,15 +143,15 @@ const plans = [
     name: 'Pro',
     price: '$49',
     desc: 'For growing businesses',
-    features: ['Everything in Starter', 'Unlimited customers', 'Auto payment follow-up', 'Growth & re-engagement tools', 'Full dashboard analytics', 'AI business summary'],
+    features: ['Unlimited clients', 'Unlimited projects & tasks', 'Revenue dashboard', 'Full document center', 'Priority support'],
     cta: 'Start Free Trial',
     highlighted: true,
   },
   {
     name: 'Team',
     price: '$99',
-    desc: 'For shops with staff',
-    features: ['Everything in Pro', 'Up to 5 team members', 'Shared calendar', 'Team performance view', 'Priority support'],
+    desc: 'For teams that run together',
+    features: ['Everything in Pro', 'Up to 5 team members', 'Shared workspace', 'Task assignment', 'Priority support'],
     cta: 'Get Started',
     highlighted: false,
   },
@@ -219,16 +229,16 @@ export default function LandingPage() {
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-white/5 text-xs text-white/60 mb-6 animate-slide-up">
                 <Zap size={12} className="text-[#00B4FF]" />
-                AI-powered · Works while you work
+                The AI Operating System for Small Businesses
               </div>
 
               <h1 className="font-syne text-5xl lg:text-6xl font-800 leading-[1.05] mb-6 animate-slide-up delay-100">
-                Your AI employee.<br />
-                <span className="gradient-text">Finally affordable.</span>
+                Run your whole business.<br />
+                <span className="gradient-text">From one place.</span>
               </h1>
 
               <p className="text-lg text-white/55 leading-relaxed mb-8 max-w-md animate-slide-up delay-200">
-                Flowly replies to your customers, books appointments, sends invoices, and brings back lapsed clients — automatically. You focus on the work you love.
+                Flowly brings your clients, projects, tasks, documents, and revenue into one simple workspace — so you can stop juggling tools and just run your business.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3 animate-slide-up delay-300">
@@ -239,70 +249,29 @@ export default function LandingPage() {
                 </Link>
                 <Link href="#features"
                   className="btn-ghost px-7 py-3.5 text-base text-center">
-                  See how it works
+                  See what’s inside
                 </Link>
               </div>
 
               <p className="mt-4 text-xs text-white/30 animate-slide-up delay-400">
-                Free forever plan · No credit card · Setup in 10 minutes
+                Free forever plan · No credit card · Setup in 5 minutes
               </p>
             </div>
 
-            {/* Right — animated chat demo */}
+            {/* Right — dashboard preview */}
             <div className="relative animate-slide-up delay-300">
-              {/* Phone mockup */}
-              <div className="relative mx-auto w-72 animate-float">
-                <div className="rounded-[32px] border border-white/10 bg-[#0E0E1A] overflow-hidden shadow-2xl"
-                  style={{ boxShadow: '0 0 80px rgba(0,180,255,0.1), 0 0 40px rgba(123,47,255,0.1)' }}>
-
-                  {/* Phone status bar */}
-                  <div className="flex items-center justify-between px-5 pt-4 pb-2">
-                    <span className="text-[11px] text-white/30">9:41</span>
-                    <div className="w-20 h-4 rounded-full bg-[#141422]" />
-                    <div className="flex gap-1">
-                      {[3,2,1].map(i => (
-                        <div key={i} className="w-1 rounded-full bg-white/30" style={{ height: `${i * 4}px` }} />
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Chat header */}
-                  <div className="px-4 py-3 border-b border-white/5 flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#00B4FF] to-[#7B2FFF] flex items-center justify-center text-xs font-bold">F</div>
-                    <div>
-                      <div className="text-sm font-medium">Flowly AI</div>
-                      <div className="text-[11px] text-green-400 flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block animate-pulse" />
-                        Active now
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Chat messages */}
-                  <div className="px-4 py-4 space-y-3 min-h-[220px]">
-                    <AnimatedChat />
-                  </div>
-
-                  {/* Input bar */}
-                  <div className="px-4 pb-5 pt-2">
-                    <div className="flex items-center gap-2 bg-[#1C1C30] rounded-full px-4 py-2.5">
-                      <span className="text-white/20 text-sm flex-1">Message...</span>
-                      <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#00B4FF] to-[#7B2FFF] flex items-center justify-center">
-                        <ArrowRight size={12} className="text-white" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              <div className="relative mx-auto max-w-md animate-float">
+                <DashboardPreview />
 
                 {/* Floating badges */}
-                <div className="absolute -left-12 top-8 bg-[#0E0E1A] border border-white/10 rounded-2xl px-3 py-2 text-xs whitespace-nowrap shadow-xl">
-                  <div className="text-[#00B4FF] font-semibold">✓ Booking confirmed</div>
-                  <div className="text-white/40 text-[10px]">Saturday 2pm · Auto-booked</div>
+                <div className="absolute -left-8 top-10 bg-[#0E0E1A] border border-white/10 rounded-2xl px-3 py-2 text-xs whitespace-nowrap shadow-xl">
+                  <div className="text-[#00B4FF] font-semibold">✓ Project completed</div>
+                  <div className="text-white/40 text-[10px]">Website redesign · on time</div>
                 </div>
 
-                <div className="absolute -right-10 bottom-16 bg-[#0E0E1A] border border-white/10 rounded-2xl px-3 py-2 text-xs whitespace-nowrap shadow-xl">
+                <div className="absolute -right-6 bottom-12 bg-[#0E0E1A] border border-white/10 rounded-2xl px-3 py-2 text-xs whitespace-nowrap shadow-xl">
                   <div className="text-green-400 font-semibold">💰 Invoice paid</div>
-                  <div className="text-white/40 text-[10px]">$35 received · 2 min ago</div>
+                  <div className="text-white/40 text-[10px]">$1,200 received · 2 min ago</div>
                 </div>
               </div>
             </div>
@@ -325,11 +294,11 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="font-syne text-4xl font-700 mb-4">
-              Everything your business needs.<br />
-              <span className="gradient-text">Nothing you don't.</span>
+              Everything to run your business.<br />
+              <span className="gradient-text">Nothing you don’t need.</span>
             </h2>
             <p className="text-white/50 max-w-xl mx-auto">
-              Six powerful modules that work together as one — all managed by AI so you don't have to.
+              Six core tools that work together as one workspace — clients, projects, tasks, documents, invoices, and a live business dashboard.
             </p>
           </div>
 
@@ -351,10 +320,10 @@ export default function LandingPage() {
       {/* ── WHO IT'S FOR ──────────────────────── */}
       <section className="py-20 px-6 border-y border-white/5">
         <div className="max-w-6xl mx-auto">
-          <p className="text-center text-white/30 text-sm uppercase tracking-widest mb-10">Built for every service business</p>
+          <p className="text-center text-white/30 text-sm uppercase tracking-widest mb-10">Built for every small business</p>
           <div className="flex flex-wrap justify-center gap-3">
-            {['💈 Salons & Barbershops', '🔧 Plumbers & Electricians', '📚 Tutors & Coaches',
-              '🍽️ Food & Catering', '💪 Fitness & Yoga', '💻 Freelancers', '🏥 Clinics', '🐾 Pet Services'].map(b => (
+            {['💻 Freelancers', '🎨 Agencies', '🧑‍💼 Consultants', '🔧 Trades & Services',
+              '📸 Studios', '🏗️ Contractors', '⚖️ Small Firms', '🛠️ Solo Operators'].map(b => (
               <div key={b} className="px-4 py-2.5 rounded-full border border-white/8 bg-white/3 text-sm text-white/60">
                 {b}
               </div>
@@ -369,10 +338,10 @@ export default function LandingPage() {
           <div className="text-center mb-16">
             <h2 className="font-syne text-4xl font-700 mb-4">
               Simple pricing.<br />
-              <span className="gradient-text">Pays for itself immediately.</span>
+              <span className="gradient-text">One workspace, not ten tools.</span>
             </h2>
             <p className="text-white/50">
-              One missed booking costs you more than a full month of Flowly.
+              Flowly replaces a whole stack of apps. Start free, upgrade when you grow.
             </p>
           </div>
 
@@ -438,17 +407,17 @@ export default function LandingPage() {
                 </div>
               </div>
               <h2 className="font-syne text-4xl font-700 mb-4">
-                Ready to stop missing customers?
+                Ready to organize your whole business?
               </h2>
               <p className="text-white/50 mb-8 max-w-md mx-auto">
-                Join businesses already using Flowly. Start free, upgrade when ready.
+                Join small businesses running on Flowly. Start free, upgrade when you’re ready.
               </p>
               <Link href="/signup"
                 className="btn-primary inline-flex items-center gap-2 px-8 py-4 text-base">
                 Start Free Today
                 <ArrowRight size={16} />
               </Link>
-              <p className="mt-4 text-xs text-white/30">No credit card · Free forever plan · 10-minute setup</p>
+              <p className="mt-4 text-xs text-white/30">No credit card · Free forever plan · 5-minute setup</p>
             </div>
           </div>
         </div>
@@ -463,7 +432,7 @@ export default function LandingPage() {
             </div>
             <span className="font-syne font-600 text-sm">Flowly</span>
           </div>
-          <p className="text-xs text-white/25">© 2025 Flowly. The AI employee every small business can finally afford.</p>
+          <p className="text-xs text-white/25">© 2026 Flowly. The operating system for small businesses.</p>
           <div className="flex gap-6 text-xs text-white/30">
             <a href="#" className="hover:text-white/60 transition-colors">Privacy</a>
             <a href="#" className="hover:text-white/60 transition-colors">Terms</a>
