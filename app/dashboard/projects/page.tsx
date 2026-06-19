@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { FolderKanban, Plus, Calendar } from 'lucide-react'
 import type { Business, Customer, Project, ProjectPriority, ProjectStatus } from '@/types'
 import { logActivity } from '@/lib/activity'
+import { useT } from '@/lib/i18n'
 import PageHeader from '@/components/ui/PageHeader'
 import SearchBar from '@/components/ui/SearchBar'
 import Badge from '@/components/ui/Badge'
@@ -31,6 +32,7 @@ function priorityVariant(p: ProjectPriority) {
 
 export default function ProjectsPage() {
   const supabase = createClient()
+  const { t } = useT()
 
   const [business, setBusiness] = useState<Business | null>(null)
   const [projects, setProjects] = useState<ProjectWithCustomer[]>([])
@@ -116,15 +118,15 @@ export default function ProjectsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Projects"
-        description="Track everything in motion"
-        actions={<Button variant="gradient" leftIcon={<Plus size={15} />} onClick={() => setShowModal(true)}>New Project</Button>}
+        title={t('nav.projects')}
+        description={t('desc.projects')}
+        actions={<Button variant="gradient" leftIcon={<Plus size={15} />} onClick={() => setShowModal(true)}>{t('projects.new')}</Button>}
       />
 
       <SearchBar value={search} onChange={setSearch} placeholder="Search projects..." className="max-w-md" />
 
       {loading ? (
-        <div className="rounded-card border border-line bg-surface p-10 text-center text-white/60">Loading board...</div>
+        <div className="rounded-card border border-line bg-surface p-10 text-center text-white/60">{t('common.loading')}</div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
           {COLUMNS.map((col) => {
@@ -142,7 +144,7 @@ export default function ProjectsPage() {
                 <div className="mb-3 flex items-center justify-between px-1">
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full" style={{ background: col.accent }} />
-                    <span className="text-sm font-semibold text-white/80">{col.label}</span>
+                    <span className="text-sm font-semibold text-white/80">{t(`projects.${col.status}`)}</span>
                   </div>
                   <span className="text-xs text-white/35">{items.length}</span>
                 </div>
@@ -150,7 +152,7 @@ export default function ProjectsPage() {
                 <div className="flex min-h-[120px] flex-1 flex-col gap-2">
                   {items.length === 0 ? (
                     <div className="flex flex-1 items-center justify-center rounded-control border border-dashed border-line py-8 text-[11px] text-white/25">
-                      Drop here
+                      {t('projects.drop')}
                     </div>
                   ) : (
                     items.map((project) => {
@@ -213,7 +215,7 @@ export default function ProjectsPage() {
                   <label className="block text-xs text-white/50">Status</label>
                   <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as ProjectStatus })}
                     className="mt-1 w-full rounded-control border border-line bg-surface-hover px-4 py-2.5 text-sm text-white outline-none focus:border-primary/50">
-                    {COLUMNS.map((c) => <option key={c.status} value={c.status}>{c.label}</option>)}
+                    {COLUMNS.map((c) => <option key={c.status} value={c.status}>{t(`projects.${c.status}`)}</option>)}
                   </select>
                 </div>
                 <div>

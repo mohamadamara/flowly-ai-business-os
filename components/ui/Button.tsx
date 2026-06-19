@@ -15,19 +15,20 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-control font-semibold transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none'
+  'inline-flex items-center justify-center gap-2 rounded-control font-medium tracking-[-0.01em] transition-colors duration-150 select-none disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-0'
 
+// Premium, flat aesthetic — one confident solid accent, no neon gradients.
 const variants: Record<Variant, string> = {
-  // Solid accent — the standard primary action
-  primary: 'bg-primary text-white hover:bg-primary/90',
-  // Gradient — reserved for a single focal CTA per view
-  gradient: 'text-white hover:opacity-90 bg-gradient-to-r from-primary to-secondary',
-  // Surface button with border
-  secondary: 'bg-surface text-white/80 border border-line hover:border-line-strong hover:text-white',
-  // Transparent
-  ghost: 'text-white/60 hover:text-white hover:bg-white/[0.05]',
+  // Standard primary action — solid accent with a hairline edge for definition
+  primary: 'bg-primary text-[#fff] border border-black/10 hover:bg-[#33C2FF] active:bg-[#0092CC]',
+  // Kept as the brand primary; intentionally flat (not a gradient) for a designed, Linear-like feel
+  gradient: 'bg-primary text-[#fff] border border-black/10 hover:bg-[#33C2FF] active:bg-[#0092CC]',
+  // Surface button with hairline border
+  secondary: 'bg-surface text-white/80 border border-line hover:border-line-strong hover:bg-surface-hover hover:text-white',
+  // Quiet, text-first action
+  ghost: 'text-white/55 hover:text-white hover:bg-white/[0.05]',
   // Destructive
-  danger: 'bg-danger/15 text-danger border border-danger/20 hover:bg-danger/25',
+  danger: 'bg-danger/15 text-danger border border-danger/25 hover:bg-danger/25',
 }
 
 const sizes: Record<Size, string> = {

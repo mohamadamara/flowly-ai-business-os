@@ -5,6 +5,7 @@ import {
   Users, FolderKanban, CheckSquare, FileText, Receipt, LayoutDashboard,
   Zap, ArrowRight, Check, Menu, X
 } from 'lucide-react'
+import Logo from '@/components/ui/Logo'
 
 // ─────────────────────────────────────────────
 // Dashboard preview mockup — replaces the old
@@ -25,9 +26,7 @@ function DashboardPreview() {
       {/* Window top bar */}
       <div className="flex items-center justify-between px-5 py-3 border-b border-white/5">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-[#00B4FF] to-[#7B2FFF] flex items-center justify-center">
-            <span className="text-white font-bold text-[11px] font-syne">F</span>
-          </div>
+          <Logo className="w-6 h-6" />
           <span className="text-sm font-medium text-white/80">Dashboard</span>
         </div>
         <div className="flex gap-1.5">
@@ -164,15 +163,13 @@ export default function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-[#080810] overflow-x-hidden">
+    <div data-theme="dark" dir="ltr" className="min-h-screen bg-[#080810] overflow-x-hidden">
 
       {/* ── NAV ───────────────────────────────── */}
       <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/5 backdrop-blur-xl bg-[#080810]/80">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#00B4FF] to-[#7B2FFF] flex items-center justify-center">
-              <span className="text-white font-bold text-sm font-syne">F</span>
-            </div>
+            <Logo className="w-8 h-8" />
             <span className="font-syne font-700 text-lg text-white">Flowly</span>
           </Link>
 
@@ -402,9 +399,7 @@ export default function LandingPage() {
               style={{ background: 'radial-gradient(ellipse at center, #7B2FFF 0%, transparent 70%)' }} />
             <div className="relative">
               <div className="flex justify-center mb-6">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#00B4FF] to-[#7B2FFF] flex items-center justify-center">
-                  <span className="text-white font-bold text-2xl font-syne">F</span>
-                </div>
+                <Logo className="w-16 h-16" />
               </div>
               <h2 className="font-syne text-4xl font-700 mb-4">
                 Ready to organize your whole business?
@@ -427,9 +422,7 @@ export default function LandingPage() {
       <footer className="border-t border-white/5 py-10 px-6">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-gradient-to-br from-[#00B4FF] to-[#7B2FFF] flex items-center justify-center">
-              <span className="text-white font-bold text-xs font-syne">F</span>
-            </div>
+            <Logo className="w-6 h-6" />
             <span className="font-syne font-600 text-sm">Flowly</span>
           </div>
           <p className="text-xs text-white/25">© 2026 Flowly. The operating system for small businesses.</p>

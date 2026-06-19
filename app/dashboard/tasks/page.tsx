@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { CheckSquare, Plus, Check, Calendar } from 'lucide-react'
 import type { Business, Project, Task, TaskPriority, TaskStatus } from '@/types'
 import { logActivity } from '@/lib/activity'
+import { useT } from '@/lib/i18n'
 import PageHeader from '@/components/ui/PageHeader'
 import SearchBar from '@/components/ui/SearchBar'
 import Badge from '@/components/ui/Badge'
@@ -26,6 +27,7 @@ function dueLabel(value: string | null) {
 
 export default function TasksPage() {
   const supabase = createClient()
+  const { t: tr } = useT()
 
   const [business, setBusiness] = useState<Business | null>(null)
   const [tasks, setTasks] = useState<TaskWithProject[]>([])
@@ -147,36 +149,42 @@ export default function TasksPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Tasks"
-        description="Stay on top of what needs doing"
-        actions={<Button variant="gradient" leftIcon={<Plus size={15} />} onClick={() => { setFormError(''); setShowModal(true) }}>New Task</Button>}
+        title={tr('nav.tasks')}
+        description={tr('desc.tasks')}
+        actions={<Button variant="gradient" leftIcon={<Plus size={15} />} onClick={() => { setFormError(''); setShowModal(true) }}>{tr('tasks.new')}</Button>}
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SearchBar value={search} onChange={setSearch} placeholder="Search tasks..." className="max-w-md sm:flex-1" />
         <div className="flex flex-wrap gap-2">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              onClick={() => setFilter(t.key)}
-              className={`rounded-full border px-4 py-1.5 text-xs transition ${
-                filter === t.key ? 'border-primary text-white' : 'border-line text-white/55 hover:text-white/80'
-              }`}
-            >
-              {t.label} <span className="text-white/35">({counts[t.key]})</span>
-            </button>
-          ))}
+          {TABS.map((tab) => {
+            const label = tab.key === 'all' ? tr('common.all')
+              : tab.key === 'today' ? tr('tasks.today')
+              : tab.key === 'upcoming' ? tr('tasks.upcoming')
+              : tr('projects.completed')
+            return (
+              <button
+                key={tab.key}
+                onClick={() => setFilter(tab.key)}
+                className={`rounded-full border px-4 py-1.5 text-xs transition ${
+                  filter === tab.key ? 'border-primary text-white' : 'border-line text-white/55 hover:text-white/80'
+                }`}
+              >
+                {label} <span className="text-white/35">({counts[tab.key]})</span>
+              </button>
+            )
+          })}
         </div>
       </div>
 
       {loading ? (
-        <div className="rounded-card border border-line bg-surface p-10 text-center text-white/60">Loading tasks...</div>
+        <div className="rounded-card border border-line bg-surface p-10 text-center text-white/60">{tr('common.loading')}</div>
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={<CheckSquare size={20} />}
-          title={filter === 'completed' ? 'Nothing completed yet' : "You're all caught up"}
-          description={filter === 'completed' ? 'Completed tasks will appear here.' : 'No tasks in this view. Add one to get started.'}
-          action={filter !== 'completed' ? <Button variant="gradient" leftIcon={<Plus size={15} />} onClick={() => { setFormError(''); setShowModal(true) }}>New Task</Button> : undefined}
+          title={filter === 'completed' ? tr('tasks.done.title') : tr('tasks.caught.title')}
+          description={filter === 'completed' ? tr('tasks.done.desc') : tr('tasks.caught.desc')}
+          action={filter !== 'completed' ? <Button variant="gradient" leftIcon={<Plus size={15} />} onClick={() => { setFormError(''); setShowModal(true) }}>{tr('tasks.new')}</Button> : undefined}
         />
       ) : (
         <div className="space-y-2">
@@ -188,7 +196,7 @@ export default function TasksPage() {
                 <button
                   onClick={() => toggleDone(task)}
                   className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border transition duration-200 ${
-                    done ? 'border-success bg-success text-white' : 'border-white/25 text-transparent hover:border-primary'
+                    done ? 'border-success bg-success text-[#fff]' : 'border-white/25 text-transparent hover:border-primary'
                   }`}
                   aria-label={done ? 'Mark as not done' : 'Mark as done'}
                 >

@@ -196,7 +196,7 @@ export default function InboxPage() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-48px)]">
+    <div data-theme="dark" dir="ltr" className="flex h-[calc(100vh-48px)]">
       {/* Left Panel */}
       <div className="w-80 border-r border-white/[0.06] flex flex-col md:flex hidden">
         {/* Header */}

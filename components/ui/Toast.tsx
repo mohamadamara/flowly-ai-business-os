@@ -29,7 +29,7 @@ export default function Toast({ message, type, onClose }: ToastProps) {
   const Icon = icons[type]
 
   return (
-    <div className={`fixed bottom-4 right-4 z-50 flex items-center gap-3 bg-[#0E0E1A] border ${styles[type]} rounded-xl px-5 py-3 shadow-xl animate-slide-up`}>
+    <div className={`fixed bottom-4 right-4 z-toast flex items-center gap-3 bg-surface border ${styles[type]} rounded-xl px-5 py-3 shadow-elevated animate-slide-up`}>
       <Icon size={16} />
       <span className="text-white text-sm">{message}</span>
       <button onClick={onClose} className="text-white/30 hover:text-white ml-2">

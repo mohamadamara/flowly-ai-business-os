@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Check } from 'lucide-react'
 import type { BusinessCategory } from '@/types'
 import { createClient } from '@/lib/supabase/client'
+import Logo from '@/components/ui/Logo'
 
 type WizardStep = 1 | 2
 
@@ -78,15 +79,10 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#080810] px-4 py-10">
+    <div data-theme="dark" dir="ltr" className="min-h-screen bg-[#080810] px-4 py-10">
       <div className="mx-auto flex w-full max-w-[520px] flex-col items-center">
         <div className="mb-6 flex items-center gap-3">
-          <div
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-lg font-bold text-white"
-            style={{ background: 'linear-gradient(135deg, #00B4FF, #7B2FFF)', fontFamily: "'Syne', sans-serif" }}
-          >
-            F
-          </div>
+          <Logo className="h-10 w-10" />
           <span className="text-[20px] font-semibold text-white" style={{ fontFamily: "'Syne', sans-serif" }}>
             Flowly
           </span>

@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { Receipt, Plus, CheckCircle2, Clock, AlertTriangle, DollarSign, X } from 'lucide-react'
 import type { Business, Customer, Invoice, InvoiceItem, InvoiceStatus } from '@/types'
 import { logActivity } from '@/lib/activity'
+import { useT } from '@/lib/i18n'
 import PageHeader from '@/components/ui/PageHeader'
 import SearchBar from '@/components/ui/SearchBar'
 import Badge from '@/components/ui/Badge'
@@ -29,6 +30,7 @@ function customerOf(inv: InvoiceWithCustomer) {
 
 export default function InvoicesPage() {
   const supabase = createClient()
+  const { t } = useT()
 
   const [business, setBusiness] = useState<Business | null>(null)
   const [customers, setCustomers] = useState<Customer[]>([])
@@ -152,42 +154,42 @@ export default function InvoicesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Invoices"
-        description="Track what you're owed"
-        actions={<Button variant="gradient" leftIcon={<Plus size={15} />} onClick={() => setShowNewModal(true)}>New Invoice</Button>}
+        title={t('nav.invoices')}
+        description={t('desc.invoices')}
+        actions={<Button variant="gradient" leftIcon={<Plus size={15} />} onClick={() => setShowNewModal(true)}>{t('invoices.new')}</Button>}
       />
 
       {/* Stat tiles */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Paid" value={formatCurrency(stats.paid)} icon={<CheckCircle2 size={15} />} accent="#22C55E" />
-        <StatCard label="Pending" value={formatCurrency(stats.pending)} icon={<Clock size={15} />} accent="#F59E0B" />
-        <StatCard label="Overdue" value={formatCurrency(stats.overdue)} icon={<AlertTriangle size={15} />} accent="#EF4444" />
-        <StatCard label="Total Invoiced" value={formatCurrency(stats.total)} icon={<DollarSign size={15} />} accent="#00B4FF" />
+        <StatCard label={t('invoices.paid')} value={formatCurrency(stats.paid)} icon={<CheckCircle2 size={15} />} accent="#22C55E" />
+        <StatCard label={t('invoices.pending')} value={formatCurrency(stats.pending)} icon={<Clock size={15} />} accent="#F59E0B" />
+        <StatCard label={t('invoices.overdue')} value={formatCurrency(stats.overdue)} icon={<AlertTriangle size={15} />} accent="#EF4444" />
+        <StatCard label={t('invoices.total')} value={formatCurrency(stats.total)} icon={<DollarSign size={15} />} accent="#00B4FF" />
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SearchBar value={search} onChange={setSearch} placeholder="Search invoices..." className="max-w-md sm:flex-1" />
         <div className="flex flex-wrap gap-2">
-          {(['all', 'draft', 'sent', 'paid', 'overdue'] as const).map((t) => (
-            <button key={t} onClick={() => setTab(t)}
+          {(['all', 'draft', 'sent', 'paid', 'overdue'] as const).map((tb) => (
+            <button key={tb} onClick={() => setTab(tb)}
               className={`rounded-full border px-4 py-1.5 text-xs capitalize transition ${
-                tab === t ? 'border-primary text-white' : 'border-line text-white/55 hover:text-white/80'
+                tab === tb ? 'border-primary text-white' : 'border-line text-white/55 hover:text-white/80'
               }`}>
-              {t}
+              {tb === 'all' ? t('common.all') : t(`invoices.${tb}`)}
             </button>
           ))}
         </div>
       </div>
 
       {loading ? (
-        <div className="rounded-card border border-line bg-surface p-10 text-center text-white/60">Loading invoices...</div>
+        <div className="rounded-card border border-line bg-surface p-10 text-center text-white/60">{t('common.loading')}</div>
       ) : (
         <DataTable
           columns={columns}
           rows={filtered}
           rowKey={(r) => r.id}
           onRowClick={(r) => setSelectedInvoice(r)}
-          emptyState="No invoices found."
+          emptyState={t('invoices.empty')}
         />
       )}
 

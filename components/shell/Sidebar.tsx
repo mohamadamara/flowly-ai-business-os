@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation'
 import { clsx } from 'clsx'
 import { LogOut, Sparkles } from 'lucide-react'
 import { NAV_ITEMS } from '@/lib/navigation'
+import { useT } from '@/lib/i18n'
+import Logo from '@/components/ui/Logo'
 import type { Business } from '@/types'
 
 interface SidebarProps {
@@ -20,22 +22,18 @@ function isActive(pathname: string, href: string) {
 
 export default function Sidebar({ business, userEmail, onNavigate }: SidebarProps) {
   const pathname = usePathname()
+  const { t } = useT()
   const initial = (business.name || 'F').charAt(0).toUpperCase()
   const showUpgrade = business.plan !== 'team'
 
   return (
-    <div className="flex h-full w-[280px] flex-col border-r border-line bg-surface">
+    <div className="flex h-full w-[280px] flex-col border-r border-line bg-surface rtl:border-l rtl:border-r-0">
       {/* Logo */}
       <div className="flex items-center gap-3 px-5 pt-6">
-        <div
-          className="flex h-9 w-9 items-center justify-center rounded-xl font-syne text-base font-bold text-white"
-          style={{ background: 'linear-gradient(135deg, #00B4FF, #7B2FFF)' }}
-        >
-          F
-        </div>
+        <Logo className="h-9 w-9" />
         <div className="leading-tight">
           <div className="font-syne text-[19px] font-bold text-white">Flowly</div>
-          <div className="text-[11px] font-medium uppercase tracking-wider text-white/35">AI Business OS</div>
+          <div className="text-[11px] font-medium uppercase tracking-wider text-white/35">{t('brand.subtitle')}</div>
         </div>
       </div>
 
@@ -50,17 +48,17 @@ export default function Sidebar({ business, userEmail, onNavigate }: SidebarProp
               href={item.href}
               onClick={onNavigate}
               className={clsx(
-                'group relative flex items-center gap-3 rounded-control px-3 py-2.5 text-sm transition duration-200',
+                'group relative flex items-center gap-3 rounded-control px-3 py-2 text-sm transition-colors duration-150',
                 active
-                  ? 'border border-line bg-gradient-to-r from-primary/15 to-secondary/15 text-white shadow-glow-active'
-                  : 'border border-transparent text-white/45 hover:bg-white/[0.04] hover:text-white/80'
+                  ? 'bg-white/[0.06] text-white'
+                  : 'text-white/50 hover:bg-white/[0.03] hover:text-white/85'
               )}
             >
               {active && (
-                <span className="absolute left-0 top-1/2 h-5 -translate-y-1/2 rounded-r-full" style={{ width: 3, background: 'linear-gradient(180deg,#00B4FF,#7B2FFF)' }} />
+                <span className="absolute left-0 top-1/2 h-4 -translate-y-1/2 rounded-r-full bg-primary rtl:left-auto rtl:right-0 rtl:rounded-r-none rtl:rounded-l-full" style={{ width: 2.5 }} />
               )}
-              <Icon size={18} className={active ? 'text-primary' : ''} />
-              <span className="font-medium">{item.label}</span>
+              <Icon size={17} className={active ? 'text-primary' : 'text-white/40 group-hover:text-white/70'} />
+              <span>{t(item.labelKey)}</span>
             </Link>
           )
         })}
@@ -85,18 +83,17 @@ export default function Sidebar({ business, userEmail, onNavigate }: SidebarProp
 
         <div className="flex items-center justify-between rounded-control border border-line bg-white/[0.02] px-3 py-2">
           <div>
-            <p className="text-[10px] uppercase tracking-wider text-white/35">Current plan</p>
+            <p className="text-[10px] uppercase tracking-wider text-white/35">{t('sidebar.currentPlan')}</p>
             <p className="text-sm font-semibold capitalize text-white">{business.plan}</p>
           </div>
           {showUpgrade && (
             <Link
               href="/dashboard/settings"
               onClick={onNavigate}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
-              style={{ background: 'linear-gradient(135deg, #00B4FF, #7B2FFF)' }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-[#fff] transition-colors hover:bg-[#33C2FF]"
             >
               <Sparkles size={12} />
-              Upgrade
+              {t('sidebar.upgrade')}
             </Link>
           )}
         </div>

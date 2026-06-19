@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import type { Business, Customer, CustomerTag, Invoice, Project, DocumentFile } from '@/types'
 import { logActivity } from '@/lib/activity'
+import { useT } from '@/lib/i18n'
 import PageHeader from '@/components/ui/PageHeader'
 import SearchBar from '@/components/ui/SearchBar'
 import Badge from '@/components/ui/Badge'
@@ -36,6 +37,7 @@ function tagVariant(tag: CustomerTag) {
 
 export default function ClientsPage() {
   const supabase = createClient()
+  const { t } = useT()
 
   const [business, setBusiness] = useState<Business | null>(null)
   const [customers, setCustomers] = useState<Customer[]>([])
@@ -155,9 +157,9 @@ export default function ClientsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Clients"
-        description="Manage all your client relationships"
-        actions={<Button variant="gradient" leftIcon={<Plus size={15} />} onClick={() => setShowAddModal(true)}>Add Client</Button>}
+        title={t('nav.clients')}
+        description={t('desc.clients')}
+        actions={<Button variant="gradient" leftIcon={<Plus size={15} />} onClick={() => setShowAddModal(true)}>{t('clients.add')}</Button>}
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -171,20 +173,20 @@ export default function ClientsPage() {
                 filter === pill ? 'border-primary text-white' : 'border-line text-white/55 hover:text-white/80'
               }`}
             >
-              {pill}
+              {pill === 'all' ? t('common.all') : t(`clients.f.${pill}`)}
             </button>
           ))}
         </div>
       </div>
 
       {loading ? (
-        <div className="rounded-card border border-line bg-surface p-10 text-center text-white/60">Loading clients...</div>
+        <div className="rounded-card border border-line bg-surface p-10 text-center text-white/60">{t('common.loading')}</div>
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={<Users size={20} />}
-          title="No clients yet"
-          description="Add your first client to start tracking projects, documents, and invoices."
-          action={<Button variant="gradient" leftIcon={<Plus size={15} />} onClick={() => setShowAddModal(true)}>Add Client</Button>}
+          title={t('clients.empty.title')}
+          description={t('clients.empty.desc')}
+          action={<Button variant="gradient" leftIcon={<Plus size={15} />} onClick={() => setShowAddModal(true)}>{t('clients.add')}</Button>}
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

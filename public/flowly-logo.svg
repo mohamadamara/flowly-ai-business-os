@@ -1,0 +1,12 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="flowlyMark" x1="14" y1="22" x2="106" y2="98" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7B2FFF" />
+      <stop offset="1" stop-color="#3B6BFF" />
+    </linearGradient>
+  </defs>
+  <g stroke="url(#flowlyMark)" stroke-width="15" stroke-linecap="round" fill="none">
+    <path d="M16 50 C 30 24, 48 24, 60 48 C 72 72, 90 72, 104 46" />
+    <path d="M16 74 C 30 48, 48 48, 60 72 C 72 96, 90 96, 104 70" />
+  </g>
+</svg>

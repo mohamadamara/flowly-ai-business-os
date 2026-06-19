@@ -21,11 +21,18 @@
      FLOWLY DESIGN SYSTEM — single source of truth
      ═══════════════════════════════════════════════ */
 
-  /* Surfaces */
-  --bg: #080810;
-  --surface: #111118;
-  --surface-hover: #16161F;
-  --surface-2: #1B1B25;
+  /* Surfaces — channel triplets so Tailwind opacity utilities work in both themes */
+  --bg-rgb: 8 8 14;
+  --surface-rgb: 17 17 24;
+  --surface-hover-rgb: 22 22 31;
+  --surface-2-rgb: 27 27 37;
+  --bg: rgb(8 8 14);
+  --surface: rgb(17 17 24);
+  --surface-hover: rgb(22 22 31);
+  --surface-2: rgb(27 27 37);
+
+  /* Foreground — drives text-white / bg-white / border-white across themes */
+  --fg-rgb: 255 255 255;
 
   /* Borders */
   --line: rgba(255,255,255,0.06);
@@ -66,9 +73,9 @@
   --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-card: 0 1px 2px rgba(0,0,0,0.35);
-  --shadow-elevated: 0 8px 30px rgba(0,0,0,0.45);
-  --shadow-glow-primary: 0 0 24px rgba(0,180,255,0.22);
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.30);
+  --shadow-elevated: 0 12px 32px -8px rgba(0,0,0,0.55);
+  --shadow-glow-primary: 0 0 24px rgba(0,180,255,0.18);
 
   /* Motion */
   --motion-fast: 120ms;
@@ -89,7 +96,57 @@
   --content-max: 1600px;
 }
 
+/* ═══════════════════════════════════════════════
+   THEMES — flip the channel triplets; every
+   theme-aware Tailwind token follows automatically.
+   ═══════════════════════════════════════════════ */
+[data-theme="dark"] {
+  --bg-rgb: 8 8 14;
+  --surface-rgb: 17 17 24;
+  --surface-hover-rgb: 22 22 31;
+  --surface-2-rgb: 27 27 37;
+  --fg-rgb: 255 255 255;
+  --line: rgba(255,255,255,0.06);
+  --line-strong: rgba(255,255,255,0.10);
+  --bg: rgb(8 8 14);
+  --surface: rgb(17 17 24);
+  --surface-hover: rgb(22 22 31);
+  --surface-2: rgb(27 27 37);
+  --shadow-elevated: 0 12px 32px -8px rgba(0,0,0,0.55);
+}
+
+[data-theme="light"] {
+  --bg-rgb: 247 247 249;
+  --surface-rgb: 255 255 255;
+  --surface-hover-rgb: 244 244 247;
+  --surface-2-rgb: 236 236 241;
+  --fg-rgb: 22 22 28;
+  --line: rgba(20,20,28,0.09);
+  --line-strong: rgba(20,20,28,0.16);
+  --bg: rgb(247 247 249);
+  --surface: rgb(255 255 255);
+  --surface-hover: rgb(244 244 247);
+  --surface-2: rgb(236 236 241);
+
+  /* Legacy aliases (used by .card etc.) follow the light theme too */
+  --dark-2: #ffffff;
+  --dark-3: #f4f4f7;
+  --border: rgba(20,20,28,0.09);
+  --border-bright: rgba(20,20,28,0.16);
+  --text-secondary: rgba(20,20,28,0.66);
+  --text-muted: rgba(20,20,28,0.46);
+
+  /* Softer, realistic shadows on light surfaces */
+  --shadow-card: 0 1px 2px rgba(20,20,28,0.06);
+  --shadow-elevated: 0 12px 32px -10px rgba(20,20,28,0.18);
+}
+
 * { box-sizing: border-box; }
+
+/* Base typography polish — crisp rendering + designed tracking */
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+body { letter-spacing: -0.011em; }
+h1, h2, h3, h4 { letter-spacing: -0.02em; }
 
 .font-syne { font-family: 'Syne', sans-serif !important; }
 .font-inter { font-family: 'Inter', sans-serif !important; }

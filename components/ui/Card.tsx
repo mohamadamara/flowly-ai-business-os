@@ -12,7 +12,7 @@ export default function Card({ hover, padded = true, className, children, ...pro
       className={clsx(
         'rounded-card border border-line bg-surface',
         padded && 'p-6',
-        hover && 'transition duration-200 hover:border-line-strong hover:-translate-y-0.5 hover:bg-surface-hover',
+        hover && 'transition-colors duration-150 hover:border-line-strong hover:bg-surface-hover',
         className
       )}
       {...props}

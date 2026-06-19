@@ -28,13 +28,16 @@ const config: Config = {
         'dark-3': '#141422',
         'dark-4': '#1C1C30',
 
-        // ── Flowly Design System ──
-        bg: '#080810',
-        surface: '#111118',
-        'surface-hover': '#16161F',
-        'surface-2': '#1B1B25',
-        line: 'rgba(255,255,255,0.06)',
-        'line-strong': 'rgba(255,255,255,0.10)',
+        // ── Flowly Design System (theme-aware via CSS variables) ──
+        // `white` is overridden so every existing text-white / bg-white /
+        // border-white utility flips between dark and light automatically.
+        white: 'rgb(var(--fg-rgb) / <alpha-value>)',
+        bg: 'rgb(var(--bg-rgb) / <alpha-value>)',
+        surface: 'rgb(var(--surface-rgb) / <alpha-value>)',
+        'surface-hover': 'rgb(var(--surface-hover-rgb) / <alpha-value>)',
+        'surface-2': 'rgb(var(--surface-2-rgb) / <alpha-value>)',
+        line: 'var(--line)',
+        'line-strong': 'var(--line-strong)',
         primary: '#00B4FF',
         secondary: '#7B2FFF',
         success: '#22C55E',

@@ -1,3 +1,5 @@
+'use client'
+
 import {
   UserPlus,
   FolderPlus,
@@ -7,6 +9,7 @@ import {
   Circle,
   type LucideIcon,
 } from 'lucide-react'
+import { useT } from '@/lib/i18n'
 
 // ── Unified activity event types ──
 // These are the canonical events the activity system records.
@@ -40,8 +43,10 @@ interface ActivityItemProps {
 }
 
 export default function ActivityItem({ type, title, time, meta, isLast }: ActivityItemProps) {
+  const { t } = useT()
   const config = ACTIVITY_CONFIG[type] ?? { icon: Circle, color: 'rgba(255,255,255,0.4)', verb: 'Activity' }
   const Icon = config.icon
+  const verb = ACTIVITY_CONFIG[type] ? t(`activity.${type}`) : config.verb
 
   return (
     <div className="relative flex gap-3 pb-5 last:pb-0">
@@ -57,7 +62,7 @@ export default function ActivityItem({ type, title, time, meta, isLast }: Activi
 
       <div className="min-w-0 flex-1 pt-0.5">
         <p className="text-sm text-white/80">
-          <span className="text-white/50">{config.verb}:</span> <span className="font-medium text-white">{title}</span>
+          <span className="text-white/50">{verb}:</span> <span className="font-medium text-white">{title}</span>
         </p>
         {meta && <p className="mt-0.5 truncate text-xs text-white/40">{meta}</p>}
       </div>

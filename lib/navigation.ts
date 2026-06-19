@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 
 export type NavItem = {
-  label: string
+  labelKey: string
   href: string
   icon: LucideIcon
 }
@@ -25,52 +25,47 @@ export type NavItem = {
 // (their pages still exist, they're just unlinked from the shell).
 // "Clients" points at the existing /customers route for now.
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { label: 'Clients', href: '/dashboard/customers', icon: Users },
-  { label: 'Projects', href: '/dashboard/projects', icon: FolderKanban },
-  { label: 'Tasks', href: '/dashboard/tasks', icon: CheckSquare },
-  { label: 'Documents', href: '/dashboard/documents', icon: FileText },
-  { label: 'Invoices', href: '/dashboard/invoices', icon: Receipt },
-  { label: 'Settings', href: '/dashboard/settings', icon: Settings },
+  { labelKey: 'nav.dashboard', href: '/dashboard', icon: LayoutDashboard },
+  { labelKey: 'nav.clients', href: '/dashboard/customers', icon: Users },
+  { labelKey: 'nav.projects', href: '/dashboard/projects', icon: FolderKanban },
+  { labelKey: 'nav.tasks', href: '/dashboard/tasks', icon: CheckSquare },
+  { labelKey: 'nav.documents', href: '/dashboard/documents', icon: FileText },
+  { labelKey: 'nav.invoices', href: '/dashboard/invoices', icon: Receipt },
+  { labelKey: 'nav.settings', href: '/dashboard/settings', icon: Settings },
 ]
 
 // ── Global "+ New" menu ──
 export type NewMenuItem = {
-  label: string
+  labelKey: string
   href: string
   icon: LucideIcon
 }
 
 export const NEW_MENU_ITEMS: NewMenuItem[] = [
-  { label: 'New Client', href: '/dashboard/customers', icon: UserPlus },
-  { label: 'New Project', href: '/dashboard/projects', icon: FolderPlus },
-  { label: 'New Task', href: '/dashboard/tasks', icon: ListPlus },
-  { label: 'Upload Document', href: '/dashboard/documents', icon: Upload },
-  { label: 'New Invoice', href: '/dashboard/invoices', icon: FilePlus2 },
+  { labelKey: 'new.client', href: '/dashboard/customers', icon: UserPlus },
+  { labelKey: 'new.project', href: '/dashboard/projects', icon: FolderPlus },
+  { labelKey: 'new.task', href: '/dashboard/tasks', icon: ListPlus },
+  { labelKey: 'new.document', href: '/dashboard/documents', icon: Upload },
+  { labelKey: 'new.invoice', href: '/dashboard/invoices', icon: FilePlus2 },
 ]
 
-// ── Per-route metadata for the global top bar ──
-export type RouteMeta = { title: string; description: string }
+// ── Per-route translation keys for the global top bar ──
+export type RouteKeys = { titleKey: string; descKey: string }
 
-const ROUTE_META: Record<string, RouteMeta> = {
-  '/dashboard': { title: 'Dashboard', description: 'Your business at a glance' },
-  '/dashboard/customers': { title: 'Clients', description: 'Manage all your client relationships' },
-  '/dashboard/projects': { title: 'Projects', description: 'Track everything in motion' },
-  '/dashboard/tasks': { title: 'Tasks', description: 'Stay on top of what needs doing' },
-  '/dashboard/documents': { title: 'Documents', description: 'Contracts, proposals & files' },
-  '/dashboard/invoices': { title: 'Invoices', description: "Track what you're owed" },
-  '/dashboard/settings': { title: 'Settings', description: 'Manage your workspace' },
-  // Legacy routes (still reachable directly, not in the sidebar)
-  '/dashboard/inbox': { title: 'Inbox', description: 'Customer conversations' },
-  '/dashboard/bookings': { title: 'Bookings', description: 'Appointments & schedule' },
-  '/dashboard/growth': { title: 'Growth', description: 'Re-engagement & outreach' },
+const ROUTE_KEYS: Record<string, RouteKeys> = {
+  '/dashboard': { titleKey: 'nav.dashboard', descKey: 'desc.dashboard' },
+  '/dashboard/customers': { titleKey: 'nav.clients', descKey: 'desc.clients' },
+  '/dashboard/projects': { titleKey: 'nav.projects', descKey: 'desc.projects' },
+  '/dashboard/tasks': { titleKey: 'nav.tasks', descKey: 'desc.tasks' },
+  '/dashboard/documents': { titleKey: 'nav.documents', descKey: 'desc.documents' },
+  '/dashboard/invoices': { titleKey: 'nav.invoices', descKey: 'desc.invoices' },
+  '/dashboard/settings': { titleKey: 'nav.settings', descKey: 'desc.settings' },
 }
 
-export function getRouteMeta(pathname: string): RouteMeta {
-  if (ROUTE_META[pathname]) return ROUTE_META[pathname]
-  // Fall back to the closest matching prefix (handles nested routes)
-  const match = Object.keys(ROUTE_META)
+export function getRouteKeys(pathname: string): RouteKeys {
+  if (ROUTE_KEYS[pathname]) return ROUTE_KEYS[pathname]
+  const match = Object.keys(ROUTE_KEYS)
     .filter((key) => key !== '/dashboard' && pathname.startsWith(key))
     .sort((a, b) => b.length - a.length)[0]
-  return match ? ROUTE_META[match] : { title: 'Flowly', description: '' }
+  return match ? ROUTE_KEYS[match] : { titleKey: 'nav.dashboard', descKey: 'desc.dashboard' }
 }

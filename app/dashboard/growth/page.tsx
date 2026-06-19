@@ -186,7 +186,7 @@ export default function GrowthPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#080810] space-y-6 p-1">
+    <div data-theme="dark" dir="ltr" className="min-h-screen bg-[#080810] space-y-6 p-1">
       <div className="flex items-center gap-3">
         <div className="rounded-xl border border-white/10 bg-[#0E0E1A] p-2 text-[#00B4FF]">
           <TrendingUp size={18} />

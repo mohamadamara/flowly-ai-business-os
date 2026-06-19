@@ -28,7 +28,7 @@ export default function StatCard({ label, value, delta, deltaTone = 'neutral', i
           </span>
         )}
       </div>
-      <div className="mt-3 font-syne text-3xl font-bold text-white">{value}</div>
+      <div className="mt-3 font-syne text-3xl font-bold tabular-nums tracking-tight text-white">{value}</div>
       {delta && (
         <div
           className={clsx(

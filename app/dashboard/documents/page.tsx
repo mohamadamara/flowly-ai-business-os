@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { FileText, Upload, Download, Trash2, Loader2, File } from 'lucide-react'
 import type { Business, DocumentFile } from '@/types'
 import { logActivity } from '@/lib/activity'
+import { useT } from '@/lib/i18n'
 import PageHeader from '@/components/ui/PageHeader'
 import SearchBar from '@/components/ui/SearchBar'
 import Button from '@/components/ui/Button'
@@ -32,6 +33,7 @@ function fileEmoji(type: string | null, name: string) {
 
 export default function DocumentsPage() {
   const supabase = createClient()
+  const { t } = useT()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [business, setBusiness] = useState<Business | null>(null)
@@ -118,11 +120,11 @@ export default function DocumentsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Documents"
-        description="Contracts, proposals & files"
+        title={t('nav.documents')}
+        description={t('desc.documents')}
         actions={
           <Button variant="gradient" leftIcon={uploading ? undefined : <Upload size={15} />} loading={uploading} disabled={!business} onClick={() => fileInputRef.current?.click()}>
-            {uploading ? 'Uploading...' : 'Upload File'}
+            {uploading ? t('documents.uploading') : t('documents.upload')}
           </Button>
         }
       />
@@ -142,8 +144,8 @@ export default function DocumentsPage() {
         <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.04] text-white/50">
           <Upload size={18} />
         </div>
-        <p className="text-sm text-white/70">Drag &amp; drop a file here, or <span className="text-primary">browse</span></p>
-        <p className="mt-1 text-xs text-white/35">PDFs, contracts, proposals, images & more</p>
+        <p className="text-sm text-white/70">{t('documents.drop')} <span className="text-primary">{t('documents.browse')}</span></p>
+        <p className="mt-1 text-xs text-white/35">{t('documents.dropDesc')}</p>
       </div>
 
       {error ? <div className="rounded-control border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</div> : null}
@@ -151,12 +153,12 @@ export default function DocumentsPage() {
       <SearchBar value={search} onChange={setSearch} placeholder="Search documents..." className="max-w-md" />
 
       {loading ? (
-        <div className="rounded-card border border-line bg-surface p-10 text-center text-white/60">Loading documents...</div>
+        <div className="rounded-card border border-line bg-surface p-10 text-center text-white/60">{t('common.loading')}</div>
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={<File size={20} />}
-          title="No documents yet"
-          description="Upload contracts, proposals, invoices, and notes to keep everything in one place."
+          title={t('documents.empty.title')}
+          description={t('documents.empty.desc')}
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

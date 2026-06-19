@@ -7,6 +7,7 @@ import type { Business, BusinessCategory } from '@/types'
 import Toast from '@/components/ui/Toast'
 import PayPalBilling from '@/components/billing/PayPalBilling'
 import PageHeader from '@/components/ui/PageHeader'
+import { useT } from '@/lib/i18n'
 import Button from '@/components/ui/Button'
 
 type TabType = 'workspace' | 'billing' | 'security'
@@ -23,6 +24,7 @@ const TABS: { key: TabType; label: string; icon: typeof Building }[] = [
 
 export default function SettingsPage() {
   const supabase = createClient()
+  const { t } = useT()
   const [activeTab, setActiveTab] = useState<TabType>('workspace')
   const [business, setBusiness] = useState<Business | null>(null)
   const [loading, setLoading] = useState(true)
@@ -107,27 +109,27 @@ export default function SettingsPage() {
     return (
       <div className="flex h-[50vh] flex-col items-center justify-center text-white/50">
         <Loader2 className="mb-3 animate-spin text-white/60" size={32} />
-        Loading settings...
+        {t('common.loading')}
       </div>
     )
   }
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Settings" description="Manage your workspace" />
+      <PageHeader title={t('nav.settings')} description={t('desc.settings')} />
 
       {/* Tabs */}
       <div className="flex gap-1 border-b border-line">
-        {TABS.map((t) => {
-          const Icon = t.icon
+        {TABS.map((tab) => {
+          const Icon = tab.icon
           return (
-            <button key={t.key} onClick={() => setActiveTab(t.key)}
+            <button key={tab.key} onClick={() => setActiveTab(tab.key)}
               className={`relative flex items-center gap-2 px-5 pb-3 text-sm font-medium transition ${
-                activeTab === t.key ? 'text-white' : 'text-white/45 hover:text-white/70'
+                activeTab === tab.key ? 'text-white' : 'text-white/45 hover:text-white/70'
               }`}>
               <Icon size={16} />
-              {t.label}
-              {activeTab === t.key && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-primary" />}
+              {t(`settings.${tab.key}`)}
+              {activeTab === tab.key && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-primary" />}
             </button>
           )
         })}
