@@ -14,11 +14,13 @@ export default function SignupPage() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setError('')
+    setNotice('')
 
     if (!name || !email || !password || !confirmPassword) {
       setError('Please fill in all fields')
@@ -36,22 +38,44 @@ export default function SignupPage() {
     }
 
     setLoading(true)
-    const { error: signUpError } = await supabase.auth.signUp({
+    const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: {
           full_name: name,
         },
+        emailRedirectTo:
+          typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined,
       },
     })
 
     if (signUpError) {
-      setError(signUpError.message)
+      const msg = signUpError.message.toLowerCase()
+      if (msg.includes('rate limit')) {
+        setError(
+          'Too many confirmation emails were sent. Wait an hour, or disable "Confirm email" in your Supabase Auth settings for testing.'
+        )
+      } else if (msg.includes('already registered') || msg.includes('already exists')) {
+        setError('An account with this email already exists. Try signing in instead.')
+      } else {
+        setError(signUpError.message)
+      }
       setLoading(false)
       return
     }
 
+    // When "Confirm email" is enabled in Supabase, signUp succeeds but returns
+    // no session — the user must confirm via email before they can sign in.
+    if (!data.session) {
+      setLoading(false)
+      setNotice(
+        'Account created! Please check your email to confirm your address, then sign in to finish setting up your workspace.'
+      )
+      return
+    }
+
+    // Session exists (auto-confirm) → continue straight into onboarding.
     router.push('/onboarding')
     router.refresh()
   }
@@ -111,6 +135,12 @@ export default function SignupPage() {
         {error ? (
           <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-[13px] text-red-400">
             {error}
+          </div>
+        ) : null}
+
+        {notice ? (
+          <div className="rounded-xl border border-green-500/20 bg-green-500/10 px-4 py-3 text-[13px] text-green-400">
+            {notice}
           </div>
         ) : null}
 
