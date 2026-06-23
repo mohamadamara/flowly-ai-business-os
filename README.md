@@ -1,19 +1,27 @@
-# 🌊 Flowly — AI Employee for Small Business
+# 🌊 Flowly — The AI Operating System for Small Businesses
 
-> Reply to customers. Book appointments. Send invoices. Automatically.
+> Run your whole business from one place — clients, projects, tasks, documents, and revenue.
 
-Flowly is an AI-powered front desk for small businesses — salons, barbershops, plumbers, tutors, freelancers, and fitness studios. It automatically replies to customer messages on WhatsApp and SMS, books appointments, sends invoices, follows up on unpaid bills, and brings back lapsed customers. The business owner sets it up once and it runs 24/7.
+Flowly is a calm, focused command center for small businesses, freelancers, agencies, and consultants. Instead of juggling a CRM, a project tool, a file drive, and an invoicing app, owners manage everything in one workspace and always know what to focus on next.
 
 ---
 
 ## What Flowly Does
 
-- **AI Inbox** — replies to every customer message instantly in the owner's voice
-- **Auto Booking** — reads the calendar and confirms appointments automatically
-- **Smart Invoices** — sends invoices after every job and follows up if unpaid
-- **Customer CRM** — tracks every customer, their history, and their value
-- **Growth Tools** — re-engages lapsed customers and asks for reviews automatically
-- **Dashboard** — simple weekly summary of revenue, bookings, and alerts
+- **Dashboard** — a live overview: revenue, active clients, open projects, tasks due today, and a recent‑activity timeline.
+- **Clients** — a lightweight CRM: contact info, notes, tags, and a side panel showing each client's projects, documents, and invoices.
+- **Projects** — a Linear‑style Kanban board (Planned → In Progress → Review → Completed) with drag‑and‑drop, priority, deadlines, and client linking.
+- **Tasks** — fast task management with Today / Upcoming / Completed views and one‑click completion.
+- **Documents** — a document center with drag‑and‑drop upload (contracts, proposals, invoices, notes) backed by Supabase Storage.
+- **Invoices** — Stripe‑style tracking with Paid / Pending / Overdue / Total tiles and a clean invoice table.
+- **Activity timeline** — every important action (client added, project created, task completed, invoice paid, document uploaded) is recorded and surfaced on the dashboard.
+
+### Experience
+- **Dark & light mode** with a toggle (remembered per device).
+- **English & Arabic** with a language switcher and full **right‑to‑left (RTL)** layout.
+- A cohesive design system (Syne for headings, Inter for body) inspired by Linear, Notion, and Stripe.
+
+> **Note:** Messaging (WhatsApp / SMS via Twilio), AI features (auto‑replies, re‑engagement, promos), and Bookings are **not part of the current MVP**. Their code still lives in the repo but is unlinked from the app and may return in a future version.
 
 ---
 
@@ -22,216 +30,151 @@ Flowly is an AI-powered front desk for small businesses — salons, barbershops,
 | What | Technology |
 |------|-----------|
 | Framework | Next.js 14 (App Router) |
-| Styling | Tailwind CSS |
+| Language | TypeScript |
+| Styling | Tailwind CSS (CSS‑variable theming) |
 | Database | Supabase (PostgreSQL) |
 | Auth | Supabase Auth |
-| AI | Claude Haiku (Anthropic) |
-| Messaging | Twilio WhatsApp + SMS |
-| Payments | PayPal (subscriptions + card payments) |
+| File storage | Supabase Storage |
+| Payments | PayPal (subscriptions) |
 | Deployment | Vercel |
+| Deferred (future) | Twilio (WhatsApp/SMS), Anthropic Claude (AI) |
 
 ---
 
-## How to Run Locally — Step by Step
+## Run Locally — Step by Step
 
-### Step 1 — Install Node.js
-If you don't have Node.js installed, go to https://nodejs.org and download the LTS version. Install it and restart your computer.
+### 1. Install Node.js
+Install the LTS version from https://nodejs.org and restart your terminal.
 
-### Step 2 — Download the project
-Download the project zip file and unzip it. Open the folder in VS Code.
-
-### Step 3 — Open the terminal
-In VS Code press Ctrl + ` (backtick key) to open the terminal at the bottom.
-
-### Step 4 — Install packages
-In the terminal type this and press Enter:
-
+### 2. Install packages
 ```bash
 npm install
 ```
 
-Wait until installation finishes.
+### 3. Create your environment file
+At the project root, create `.env.local` and copy the values from `.env.local.example`, filling in your own keys (see [Environment Variables](#environment-variables)).
 
-### Step 5 — Create your environment file
-At the project root, create a file called `.env.local`.
+### 4. Set up the Supabase database
+Open your Supabase project → **SQL Editor**, then:
 
-Then copy all variables from `.env.local.example` and fill in your real values.
+- **Fresh database:** run all of `supabase-schema.sql`.
+- **Existing database (already had the original schema):** run `supabase-migration.sql` instead — it only adds the new objects (`projects`, `tasks`, `documents`, `activity_events`, and the `documents` storage bucket) and is safe to run more than once.
 
-### Step 6 — Set up Supabase database
-Open Supabase, go to your project, then SQL Editor.
+> ⚠️ **Billing columns:** the PayPal webhook expects `paypal_subscription_id` and `paypal_payer_id` on the `businesses` table. If your database still has the old Stripe columns, run:
+> ```sql
+> alter table businesses
+>   drop column if exists stripe_customer_id,
+>   drop column if exists stripe_subscription_id,
+>   add column if not exists paypal_subscription_id text,
+>   add column if not exists paypal_payer_id text;
+> ```
 
-Run the SQL from `supabase-schema.sql`.
+### 5. Auth setting for local testing
+In Supabase → **Authentication → Sign In / Providers → Email**, turn **"Confirm email" OFF** while developing. This lets signup create a session immediately (so onboarding can save your workspace) and avoids the built‑in email rate limit. Turn it back on for production.
 
-After that, run the PayPal migration SQL if needed:
-
-```sql
-alter table businesses
-  drop column if exists stripe_customer_id,
-  drop column if exists stripe_subscription_id,
-  add column if not exists paypal_subscription_id text,
-  add column if not exists paypal_payer_id text;
-```
-
-### Step 7 — Start the app
-In terminal run:
-
+### 6. Start the app
 ```bash
 npm run dev
 ```
-
-Open your browser and go to:
-
-```text
-http://localhost:3000
-```
+Open http://localhost:3000
 
 ---
 
-## Environment Variables (Simple Guide)
+## Environment Variables
 
-Use `.env.local.example` as your template.  
-Below is what each variable means.
+Use `.env.local.example` as your template.
 
 ### Supabase
-1. `NEXT_PUBLIC_SUPABASE_URL` — your Supabase project URL  
-2. `NEXT_PUBLIC_SUPABASE_ANON_KEY` — public key used in browser  
-3. `SUPABASE_SERVICE_ROLE_KEY` — secret server key (never expose)
-
-### Anthropic
-4. `ANTHROPIC_API_KEY` — secret key for Claude AI
+- `NEXT_PUBLIC_SUPABASE_URL` — your Supabase project URL
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` — public anon key (browser)
+- `SUPABASE_SERVICE_ROLE_KEY` — secret server key (never expose)
 
 ### PayPal
-5. `NEXT_PUBLIC_PAYPAL_CLIENT_ID` — public PayPal client ID  
-6. `PAYPAL_CLIENT_SECRET` — private PayPal secret  
-7. `PAYPAL_MODE` — `sandbox` for testing, `live` for production  
-8. `PAYPAL_PLAN_STARTER` — plan ID for Starter  
-9. `PAYPAL_PLAN_PRO` — plan ID for Pro  
-10. `PAYPAL_PLAN_TEAM` — plan ID for Team
+- `NEXT_PUBLIC_PAYPAL_CLIENT_ID` — public PayPal client ID
+- `PAYPAL_CLIENT_SECRET` — private PayPal secret
+- `PAYPAL_MODE` — `sandbox` for testing, `live` for production
+- `PAYPAL_PLAN_STARTER` / `PAYPAL_PLAN_PRO` / `PAYPAL_PLAN_TEAM` — subscription plan IDs
 
-### Twilio
-11. `TWILIO_ACCOUNT_SID` — Twilio account SID  
-12. `TWILIO_AUTH_TOKEN` — Twilio secret token  
-13. `TWILIO_WHATSAPP_NUMBER` — WhatsApp sender number
+### App
+- `NEXT_PUBLIC_APP_URL` — full app URL (local: `http://localhost:3000`, prod: your Vercel URL). Used for PayPal redirect URLs.
 
-### App URL
-14. `NEXT_PUBLIC_APP_URL` — app URL (local or production)
+### Deferred (only needed when messaging/AI return)
+- `ANTHROPIC_API_KEY`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_NUMBER`
 
 ---
 
-## Supabase Setup (Numbered)
-
-1. Create account at https://supabase.com  
-2. Create a new project  
-3. Go to **Settings → API** and copy URL + keys  
-4. Put those keys in `.env.local`  
-5. Go to **SQL Editor**  
-6. Run `supabase-schema.sql`  
-7. Run PayPal migration SQL (if not already applied)
-
----
-
-## PayPal Setup (Numbered)
-
-1. Go to https://developer.paypal.com  
-2. Create a developer app  
-3. Copy **Client ID** and **Secret** into `.env.local`  
-4. Set `PAYPAL_MODE=sandbox` while testing  
-5. Create 3 subscription plans:
-   - Starter ($19/month)
-   - Pro ($49/month)
-   - Team ($99/month)
-6. Copy each plan ID into:
-   - `PAYPAL_PLAN_STARTER`
-   - `PAYPAL_PLAN_PRO`
-   - `PAYPAL_PLAN_TEAM`
-7. Add webhook URL:
-   - `https://yourdomain.com/api/paypal/webhook`
-8. Enable webhook events:
-   - `BILLING.SUBSCRIPTION.ACTIVATED`
-   - `BILLING.SUBSCRIPTION.CANCELLED`
-   - `BILLING.SUBSCRIPTION.EXPIRED`
-
----
-
-## Twilio WhatsApp Setup (Numbered)
-
-1. Create account at https://www.twilio.com  
-2. Open Twilio Console and copy:
-   - Account SID
-   - Auth Token
-3. Add them to `.env.local`  
-4. Set your WhatsApp number in `TWILIO_WHATSAPP_NUMBER`  
-5. In Twilio webhook settings, set incoming message webhook to:
-   - `https://yourdomain.com/api/webhook/whatsapp`
-
-For local testing, use a tunnel URL (for example ngrok) and set that webhook URL.
-
----
-
-## Anthropic API Key Setup (Numbered)
-
-1. Go to https://console.anthropic.com  
-2. Create an API key  
-3. Paste it into `.env.local` as `ANTHROPIC_API_KEY`  
-4. Save the file
-
----
-
-## Deploy to Vercel (Numbered)
-
-1. Push your project to GitHub  
-2. Go to https://vercel.com and import the repo  
-3. Add all `.env.local` variables into Vercel Environment Variables  
-4. Deploy  
-5. After deploy, update:
-   - `NEXT_PUBLIC_APP_URL` to your production URL
-   - PayPal webhook URL to production
-   - Twilio webhook URL to production
-
----
-
-## Project Folder Structure
+## Project Structure
 
 ```text
-flowly/
-├─ app/
-│  ├─ (auth)/
-│  ├─ api/
-│  │  ├─ paypal/
-│  │  └─ webhook/
-│  ├─ dashboard/
-│  ├─ globals.css
-│  ├─ layout.tsx
-│  └─ page.tsx
-├─ components/
-│  └─ billing/
-├─ lib/
-│  ├─ ai.ts
-│  ├─ paypal.ts
-│  ├─ twilio.ts
-│  └─ supabase/
-├─ types/
-├─ public/
-├─ styles/
-├─ supabase-schema.sql
-├─ .env.local.example
-├─ .gitignore
-├─ package.json
-└─ README.md
+app/
+├─ (auth)/                 login, signup, shared auth layout
+├─ api/
+│  ├─ auth/signout
+│  ├─ paypal/              subscribe, webhook
+│  └─ ai/ · messages/ · webhook/   (deferred: messaging/AI)
+├─ dashboard/
+│  ├─ page.tsx + DashboardView.tsx  (overview)
+│  ├─ customers/           Clients
+│  ├─ projects/            Kanban board
+│  ├─ tasks/
+│  ├─ documents/
+│  ├─ invoices/
+│  ├─ settings/            Workspace · Billing · Security
+│  ├─ inbox/ · bookings/ · growth/   (deferred)
+│  └─ layout.tsx           auth guard + app shell
+├─ onboarding/             workspace setup wizard
+├─ page.tsx                marketing landing page
+├─ layout.tsx              fonts + theme/lang bootstrap
+└─ globals.css             design tokens + themes
+
+components/
+├─ shell/                  Sidebar, TopBar, DashboardShell, Theme/Language toggles
+├─ ui/                     Button, Card, StatCard, Badge, DataTable, EmptyState,
+│                          ActivityItem, Dropdown, Modal, SidePanel, Toast, Logo, …
+└─ billing/                PayPalBilling
+
+lib/
+├─ supabase/               client + server (incl. service‑role)
+├─ activity.ts             activity‑event logging
+├─ i18n.tsx                EN/AR translations + RTL
+├─ navigation.ts           nav items, "+ New" menu, route titles
+├─ paypal.ts               subscription create/get/cancel
+└─ ai.ts · twilio.ts       (deferred)
+
+types/index.ts             shared TypeScript models
+supabase-schema.sql        full schema (fresh setup)
+supabase-migration.sql     additive migration (existing databases)
+public/flowly-logo.svg     brand mark
 ```
+
+---
+
+## Database Overview
+
+Core tables, all scoped per business via Row Level Security (`owner_id = auth.uid()`):
+
+`businesses` · `customers` (clients) · `projects` · `tasks` · `documents` · `invoices` · `activity_events`
+
+Plus the deferred‑feature tables `services`, `bookings`, and `messages`, and a private Supabase Storage bucket `documents` (files stored under `documents/<business_id>/…`).
+
+---
+
+## Deploy to Vercel
+
+1. Push the project to GitHub.
+2. Import the repo at https://vercel.com.
+3. Add every variable from `.env.local` to **Project → Settings → Environment Variables**.
+4. Deploy, then set `NEXT_PUBLIC_APP_URL` to your production URL and update the PayPal webhook URL to `https://yourdomain.com/api/paypal/webhook`.
 
 ---
 
 ## Quick Start Checklist
 
-1. Install Node.js  
-2. Run `npm install`  
-3. Create `.env.local` from `.env.local.example`  
-4. Fill all required keys  
-5. Run Supabase SQL  
-6. Configure PayPal plans + webhook  
-7. Configure Twilio webhook  
-8. Run `npm run dev`  
-9. Open `http://localhost:3000`
+1. `npm install`
+2. Create `.env.local` from `.env.local.example` and fill in keys
+3. Run `supabase-schema.sql` (fresh) **or** `supabase-migration.sql` (existing)
+4. Apply the PayPal billing columns (if upgrading from the old schema)
+5. Turn off "Confirm email" in Supabase for local testing
+6. `npm run dev` → http://localhost:3000
 
 Flowly is ready to use.
