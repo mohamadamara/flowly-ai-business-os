@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Flowly — The Operating System for Small Businesses',
-  description: 'Manage clients, projects, tasks, documents, and revenue — all in one simple workspace.',
+  title: 'Flowly — The AI Operating System for Small Businesses',
+  description: 'Manage clients, projects, tasks, documents, and invoices — run your entire business from one intelligent workspace.',
 }
 
 export default function RootLayout({

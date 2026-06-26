@@ -90,6 +90,7 @@ const config: Config = {
         'fade-in': 'fade-in 0.4s ease-out forwards',
         'scale-in': 'scale-in 0.18s ease-out forwards',
         'slide-in-right': 'slide-in-right 0.22s ease-out forwards',
+        marquee: 'marquee 32s linear infinite',
       },
       keyframes: {
         float: {
@@ -115,6 +116,10 @@ const config: Config = {
         'slide-in-right': {
           from: { opacity: '0', transform: 'translateX(12px)' },
           to: { opacity: '1', transform: 'translateX(0)' },
+        },
+        marquee: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-50%)' },
         },
       },
     },

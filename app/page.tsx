@@ -1,435 +1,304 @@
 'use client'
+
 import Link from 'next/link'
 import { useState } from 'react'
+import { motion } from 'framer-motion'
 import {
-  Users, FolderKanban, CheckSquare, FileText, Receipt, LayoutDashboard,
-  Zap, ArrowRight, Check, Menu, X
+  Menu, X, ArrowRight, Check, ChevronDown, Play, Sparkles,
+  LayoutDashboard, Users, FolderKanban, CheckSquare, FileText, Receipt, Activity, Settings,
+  DollarSign, UserPlus, CheckCircle2,
 } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
+import FeatureExplorer from '@/components/landing/FeatureExplorer'
 
-// ─────────────────────────────────────────────
-// Dashboard preview mockup — replaces the old
-// WhatsApp chat demo. Shows what Flowly is now:
-// a workspace for clients, projects & revenue.
-// ─────────────────────────────────────────────
-const previewTasks = [
-  { title: 'Send proposal to Northwind', status: 'In Progress', color: '#00B4FF' },
-  { title: 'Review brand assets', status: 'Todo', color: 'rgba(255,255,255,0.4)' },
-  { title: 'Invoice #1042 follow-up', status: 'Done', color: '#22c55e' },
+const C = { card: '#0D1326', primary: '#5B7CFF', secondary: '#8A5BFF', accent: '#00D4FF', sub: '#B4BBD0', success: '#22C55E', border: 'rgba(255,255,255,0.08)' }
+const BRAND = 'linear-gradient(120deg, #5B7CFF 0%, #8A5BFF 55%, #00D4FF 120%)'
+const EASE = [0.16, 1, 0.3, 1] as const
+
+const features = [
+  { Icon: LayoutDashboard, title: 'Business Dashboard', desc: 'A live overview of revenue, projects, tasks, and activity.' },
+  { Icon: Users, title: 'Client CRM', desc: 'Manage every customer relationship from one organized place.' },
+  { Icon: FolderKanban, title: 'Project Management', desc: 'Beautiful Kanban boards inspired by Linear.' },
+  { Icon: CheckSquare, title: 'Task Management', desc: 'Stay focused with Today, Upcoming, and Completed views.' },
+  { Icon: FileText, title: 'Document Center', desc: 'Store contracts, proposals, invoices, and files securely.' },
+  { Icon: Receipt, title: 'Invoice Tracking', desc: 'Monitor Paid, Pending, and Overdue invoices at a glance.' },
+  { Icon: Activity, title: 'Activity Timeline', desc: 'Track everything happening inside your business.' },
+  { Icon: Settings, title: 'Workspace Settings', desc: 'Manage your business, billing, and preferences.' },
 ]
+const steps = [
+  { n: '01', title: 'Create your workspace', desc: 'Set up your business in minutes — no messy onboarding.' },
+  { n: '02', title: 'Add clients & projects', desc: 'Bring in clients and spin up projects with tasks and deadlines.' },
+  { n: '03', title: 'Run everything in one place', desc: 'Manage tasks, documents, invoices, and your whole business.' },
+]
+const pricing = [
+  { name: 'Starter', price: '$0', period: '/mo', desc: 'For solo operators getting started', features: ['Up to 25 clients', 'Projects & tasks', 'Document storage', 'Invoice tracking'], highlighted: false, cta: 'Start Free' },
+  { name: 'Pro', price: '$29', period: '/mo', desc: 'For growing businesses', features: ['Unlimited clients', 'Unlimited projects & tasks', 'Revenue dashboard', 'Activity timeline', 'Priority support'], highlighted: true, cta: 'Start Free Trial' },
+  { name: 'Business', price: '$79', period: '/mo', desc: 'For teams & agencies', features: ['Everything in Pro', 'Team workspaces', 'Roles & permissions', 'Advanced reporting', 'Dedicated support'], highlighted: false, cta: 'Get Started' },
+]
+const faqs = [
+  { q: 'How does Flowly work?', a: 'Flowly brings your clients, projects, tasks, documents, and invoices into one workspace, so you can run your whole business without switching between tools.' },
+  { q: 'Can I manage multiple clients?', a: 'Yes. Add unlimited clients (on Pro and above), each with their own profile, projects, documents, and invoices.' },
+  { q: 'How are documents stored?', a: 'Files are stored securely in private, per-business storage — only your workspace can access them, with upload, search, and tagging built in.' },
+  { q: 'Can my team collaborate?', a: 'On Business plans you can invite team members into shared workspaces with roles and permissions.' },
+  { q: 'How secure is my data?', a: 'Every record is isolated per business with row-level security, so your data is never visible to anyone outside your workspace.' },
+]
+const tickerItems = ['Agencies', 'Consultants', 'Freelancers', 'Startups', 'Studios', 'Real Estate', 'Construction', 'Healthcare', 'Education', 'Retail']
 
-function DashboardPreview() {
+function Reveal({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
   return (
-    <div className="rounded-[20px] border border-white/10 bg-[#0E0E1A] overflow-hidden shadow-2xl"
-      style={{ boxShadow: '0 0 80px rgba(0,180,255,0.1), 0 0 40px rgba(123,47,255,0.1)' }}>
+    <motion.div className={className} initial={{ opacity: 0, y: 26, filter: 'blur(6px)' }} whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.7, ease: EASE, delay }}>
+      {children}
+    </motion.div>
+  )
+}
 
-      {/* Window top bar */}
-      <div className="flex items-center justify-between px-5 py-3 border-b border-white/5">
-        <div className="flex items-center gap-2">
-          <Logo className="w-6 h-6" />
-          <span className="text-sm font-medium text-white/80">Dashboard</span>
-        </div>
-        <div className="flex gap-1.5">
-          {['#FF6B6B', '#FFC542', '#22c55e'].map(c => (
-            <div key={c} className="w-2.5 h-2.5 rounded-full" style={{ background: c, opacity: 0.7 }} />
-          ))}
-        </div>
-      </div>
-
-      {/* Stat cards */}
-      <div className="grid grid-cols-3 gap-3 px-5 pt-5">
-        {[
-          { label: 'Revenue', value: '$12.4k', accent: '#7B2FFF' },
-          { label: 'Clients', value: '28', accent: '#00B4FF' },
-          { label: 'Projects', value: '6', accent: '#00B4FF' },
-        ].map(s => (
-          <div key={s.label} className="rounded-xl border border-white/8 bg-[#141422] px-3 py-3">
-            <div className="text-lg font-bold text-white font-syne">{s.value}</div>
-            <div className="text-[10px] text-white/40 mt-0.5">{s.label}</div>
-            <div className="mt-2 h-1 rounded-full" style={{ background: `${s.accent}40` }}>
-              <div className="h-1 rounded-full" style={{ width: '65%', background: s.accent }} />
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Tasks due today */}
-      <div className="px-5 py-5">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-white/40 mb-3">
-          Tasks due today
-        </div>
-        <div className="space-y-2">
-          {previewTasks.map((t, i) => (
-            <div key={i} className="flex items-center justify-between rounded-lg border border-white/5 bg-[#141422] px-3 py-2.5">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: t.color }} />
-                <span className="text-xs text-white/80 truncate">{t.title}</span>
-              </div>
-              <span className="text-[10px] text-white/40 flex-shrink-0 ml-2">{t.status}</span>
-            </div>
-          ))}
-        </div>
+function FloatCard({ icon, title, sub, accent, className = '', delay = '0s' }: { icon: React.ReactNode; title: string; sub: string; accent: string; className?: string; delay?: string }) {
+  return (
+    <div className={`absolute z-20 animate-float ${className}`} style={{ animationDelay: delay }}>
+      <div className="flex items-center gap-3 rounded-2xl border px-4 py-3 shadow-2xl" style={{ background: 'rgba(13,19,38,0.9)', borderColor: C.border, backdropFilter: 'blur(12px)' }}>
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl" style={{ background: `${accent}1f`, color: accent }}>{icon}</span>
+        <div><p className="text-sm font-semibold text-white">{title}</p><p className="text-[11px]" style={{ color: C.sub }}>{sub}</p></div>
       </div>
     </div>
   )
 }
 
-// ─────────────────────────────────────────────
-// Value props (replaces fake messaging stats)
-// ─────────────────────────────────────────────
-const stats = [
-  { value: '6-in-1', label: 'tools in one workspace' },
-  { value: '1 hub', label: 'for your whole business' },
-  { value: '5 min', label: 'to get set up' },
-  { value: '$0', label: 'to start' },
-]
-
-// ─────────────────────────────────────────────
-// Features — the new core modules
-// ─────────────────────────────────────────────
-const features = [
-  {
-    icon: Users,
-    color: '#00B4FF',
-    title: 'Clients',
-    desc: 'Every client in one place — contact details, notes, files, invoices, and full activity history.',
-  },
-  {
-    icon: FolderKanban,
-    color: '#7B2FFF',
-    title: 'Projects',
-    desc: 'Plan and track every project by status, priority, and deadline. Always know where work stands.',
-  },
-  {
-    icon: CheckSquare,
-    color: '#00B4FF',
-    title: 'Tasks',
-    desc: 'Break work into tasks, set due dates, assign owners, and never lose track of what comes next.',
-  },
-  {
-    icon: FileText,
-    color: '#7B2FFF',
-    title: 'Documents',
-    desc: 'Store contracts, proposals, and invoices securely — one document center for your whole business.',
-  },
-  {
-    icon: Receipt,
-    color: '#00B4FF',
-    title: 'Invoices & Revenue',
-    desc: 'Send invoices and see what’s paid, pending, and overdue at a glance — your money, organized.',
-  },
-  {
-    icon: LayoutDashboard,
-    color: '#7B2FFF',
-    title: 'Business Dashboard',
-    desc: 'One live overview of revenue, active clients, open projects, and exactly what needs attention today.',
-  },
-]
-
-// ─────────────────────────────────────────────
-// Pricing
-// ─────────────────────────────────────────────
-const plans = [
-  {
-    name: 'Starter',
-    price: '$19',
-    desc: 'Perfect for solo operators',
-    features: ['Up to 25 clients', 'Projects & tasks', 'Basic invoicing', 'Document storage', 'Single user'],
-    cta: 'Start Free',
-    highlighted: false,
-  },
-  {
-    name: 'Pro',
-    price: '$49',
-    desc: 'For growing businesses',
-    features: ['Unlimited clients', 'Unlimited projects & tasks', 'Revenue dashboard', 'Full document center', 'Priority support'],
-    cta: 'Start Free Trial',
-    highlighted: true,
-  },
-  {
-    name: 'Team',
-    price: '$99',
-    desc: 'For teams that run together',
-    features: ['Everything in Pro', 'Up to 5 team members', 'Shared workspace', 'Task assignment', 'Priority support'],
-    cta: 'Get Started',
-    highlighted: false,
-  },
-]
-
-// ─────────────────────────────────────────────
-// Main Landing Page
-// ─────────────────────────────────────────────
 export default function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [faqOpen, setFaqOpen] = useState<number | null>(0)
 
   return (
-    <div data-theme="dark" dir="ltr" className="min-h-screen bg-[#080810] overflow-x-hidden">
+    <div data-theme="dark" dir="ltr" className="min-h-screen overflow-x-hidden bg-black text-white">
 
-      {/* ── NAV ───────────────────────────────── */}
-      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/5 backdrop-blur-xl bg-[#080810]/80">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <Logo className="w-8 h-8" />
-            <span className="font-syne font-700 text-lg text-white">Flowly</span>
-          </Link>
-
-          <div className="hidden md:flex items-center gap-8">
-            {['Features', 'Pricing', 'About'].map(item => (
-              <a key={item} href={`#${item.toLowerCase()}`}
-                className="text-sm text-white/50 hover:text-white transition-colors">
-                {item}
-              </a>
-            ))}
+      {/* ════ NAV ════ */}
+      <nav className="fixed inset-x-0 top-0 z-50 border-b backdrop-blur-xl" style={{ borderColor: C.border, background: 'rgba(0,0,0,0.6)' }}>
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-8">
+          <Link href="/" className="flex items-center gap-2.5"><Logo className="h-8 w-8" /><span className="font-syne text-lg font-bold">Flowly</span></Link>
+          <div className="hidden items-center gap-8 md:flex">
+            {['Features', 'How it works', 'Pricing', 'FAQ'].map((i) => <a key={i} href={`#${i.toLowerCase().replace(/ /g, '-')}`} className="text-sm transition-colors hover:text-white" style={{ color: C.sub }}>{i}</a>)}
           </div>
-
-          <div className="hidden md:flex items-center gap-3">
-            <Link href="/login"
-              className="text-sm text-white/60 hover:text-white transition-colors px-4 py-2">
-              Sign in
-            </Link>
-            <Link href="/signup"
-              className="btn-primary text-sm px-5 py-2.5">
-              Start Free
-            </Link>
+          <div className="hidden items-center gap-3 md:flex">
+            <Link href="/login" className="px-4 py-2 text-sm transition-colors hover:text-white" style={{ color: C.sub }}>Sign in</Link>
+            <Link href="/signup" className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90" style={{ background: BRAND }}>Get Started</Link>
           </div>
-
-          <button className="md:hidden text-white/60" onClick={() => setMenuOpen(!menuOpen)}>
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
+          <button className="md:hidden" style={{ color: C.sub }} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
         </div>
-
         {menuOpen && (
-          <div className="md:hidden bg-[#0E0E1A] border-t border-white/5 px-6 py-4 space-y-4">
-            {['Features', 'Pricing', 'About'].map(item => (
-              <a key={item} href={`#${item.toLowerCase()}`}
-                className="block text-white/60 hover:text-white py-1" onClick={() => setMenuOpen(false)}>
-                {item}
-              </a>
-            ))}
-            <Link href="/signup" className="btn-primary block text-center py-3 mt-2">
-              Start Free
-            </Link>
+          <div className="space-y-3 border-t px-5 py-4 md:hidden" style={{ borderColor: C.border, background: '#000' }}>
+            {['Features', 'How it works', 'Pricing', 'FAQ'].map((i) => <a key={i} href={`#${i.toLowerCase().replace(/ /g, '-')}`} onClick={() => setMenuOpen(false)} className="block py-1" style={{ color: C.sub }}>{i}</a>)}
+            <Link href="/signup" className="block rounded-xl py-3 text-center font-semibold text-white" style={{ background: BRAND }}>Get Started</Link>
           </div>
         )}
       </nav>
 
-      {/* ── HERO ──────────────────────────────── */}
-      <section className="relative pt-32 pb-20 px-6 overflow-hidden">
-        {/* Background glow */}
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[600px] h-[400px] rounded-full opacity-10 blur-[120px]"
-          style={{ background: 'radial-gradient(ellipse, #00B4FF 0%, #7B2FFF 60%, transparent 100%)' }} />
+      {/* ════ HERO ════ */}
+      <section className="relative px-5 pt-36 pb-20 lg:px-8 lg:pt-44">
+        <div className="pointer-events-none absolute left-1/2 top-0 h-[620px] w-[920px] -translate-x-1/2 rounded-full opacity-40 blur-[160px]" style={{ background: 'radial-gradient(ellipse, rgba(91,124,255,0.5) 0%, rgba(138,91,255,0.35) 45%, transparent 72%)' }} />
+        <div className="pointer-events-none absolute right-10 top-72 h-80 w-80 rounded-full opacity-25 blur-[130px]" style={{ background: 'radial-gradient(circle, #00D4FF 0%, transparent 70%)' }} />
 
-        <div className="max-w-6xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-
-            {/* Left — headline */}
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-white/5 text-xs text-white/60 mb-6 animate-slide-up">
-                <Zap size={12} className="text-[#00B4FF]" />
-                The AI Operating System for Small Businesses
-              </div>
-
-              <h1 className="font-syne text-5xl lg:text-6xl font-800 leading-[1.05] mb-6 animate-slide-up delay-100">
-                Run your whole business.<br />
-                <span className="gradient-text">From one place.</span>
-              </h1>
-
-              <p className="text-lg text-white/55 leading-relaxed mb-8 max-w-md animate-slide-up delay-200">
-                Flowly brings your clients, projects, tasks, documents, and revenue into one simple workspace — so you can stop juggling tools and just run your business.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-3 animate-slide-up delay-300">
-                <Link href="/signup"
-                  className="btn-primary px-7 py-3.5 text-base flex items-center justify-center gap-2">
-                  Start Free — No card needed
-                  <ArrowRight size={16} />
-                </Link>
-                <Link href="#features"
-                  className="btn-ghost px-7 py-3.5 text-base text-center">
-                  See what’s inside
-                </Link>
-              </div>
-
-              <p className="mt-4 text-xs text-white/30 animate-slide-up delay-400">
-                Free forever plan · No credit card · Setup in 5 minutes
-              </p>
-            </div>
-
-            {/* Right — dashboard preview */}
-            <div className="relative animate-slide-up delay-300">
-              <div className="relative mx-auto max-w-md animate-float">
-                <DashboardPreview />
-
-                {/* Floating badges */}
-                <div className="absolute -left-8 top-10 bg-[#0E0E1A] border border-white/10 rounded-2xl px-3 py-2 text-xs whitespace-nowrap shadow-xl">
-                  <div className="text-[#00B4FF] font-semibold">✓ Project completed</div>
-                  <div className="text-white/40 text-[10px]">Website redesign · on time</div>
-                </div>
-
-                <div className="absolute -right-6 bottom-12 bg-[#0E0E1A] border border-white/10 rounded-2xl px-3 py-2 text-xs whitespace-nowrap shadow-xl">
-                  <div className="text-green-400 font-semibold">💰 Invoice paid</div>
-                  <div className="text-white/40 text-[10px]">$1,200 received · 2 min ago</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Stats row */}
-          <div className="mt-20 grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {stats.map((s, i) => (
-              <div key={i} className="card p-5 text-center card-hover">
-                <div className="font-syne text-3xl font-700 gradient-text mb-1">{s.value}</div>
-                <div className="text-sm text-white/40">{s.label}</div>
-              </div>
-            ))}
-          </div>
+        <div className="relative mx-auto max-w-4xl text-center">
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="mb-7 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs" style={{ borderColor: C.border, background: 'rgba(255,255,255,0.04)', color: C.sub }}>
+            <Sparkles size={13} style={{ color: C.accent }} /> The AI Operating System for Small Businesses
+          </motion.div>
+          <motion.h1 initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.8, ease: EASE, delay: 0.05 }} className="font-syne text-5xl font-extrabold leading-[1.04] sm:text-6xl lg:text-7xl">
+            Run Your Entire Business.<br />
+            <span style={{ background: 'linear-gradient(120deg, #ffffff 10%, #5B7CFF 60%, #00D4FF 110%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>From One Intelligent Workspace.</span>
+          </motion.h1>
+          <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.18 }} className="mx-auto mt-6 max-w-2xl text-base leading-relaxed sm:text-lg" style={{ color: C.sub }}>
+            Manage clients, projects, tasks, documents, invoices and your daily operations from one beautifully designed platform built for freelancers, agencies and small businesses.
+          </motion.p>
+          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.28 }} className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <motion.div whileHover={{ scale: 1.035 }} whileTap={{ scale: 0.97 }} transition={{ duration: 0.25, ease: EASE }}>
+              <Link href="/signup" className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-8 py-3.5 text-base font-semibold text-white sm:w-auto" style={{ background: BRAND, boxShadow: '0 12px 48px -12px rgba(91,124,255,0.7)' }}>Get Started <ArrowRight size={17} /></Link>
+            </motion.div>
+            <motion.div whileHover={{ scale: 1.035 }} whileTap={{ scale: 0.97 }} transition={{ duration: 0.25, ease: EASE }}>
+              <Link href="/login" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border px-8 py-3.5 text-base font-medium sm:w-auto" style={{ borderColor: C.border, color: '#fff', background: 'rgba(255,255,255,0.03)' }}><Play size={15} /> Book Demo</Link>
+            </motion.div>
+          </motion.div>
         </div>
-      </section>
 
-      {/* ── FEATURES ──────────────────────────── */}
-      <section id="features" className="py-24 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="font-syne text-4xl font-700 mb-4">
-              Everything to run your business.<br />
-              <span className="gradient-text">Nothing you don’t need.</span>
-            </h2>
-            <p className="text-white/50 max-w-xl mx-auto">
-              Six core tools that work together as one workspace — clients, projects, tasks, documents, invoices, and a live business dashboard.
-            </p>
-          </div>
+        {/* Hero dashboard preview */}
+        <motion.div initial={{ opacity: 0, y: 40, filter: 'blur(10px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.9, ease: EASE, delay: 0.35 }} className="relative mx-auto mt-16 max-w-5xl">
+          <FloatCard className="-left-3 top-8 hidden sm:block" delay="0s" accent="#22C55E" icon={<DollarSign size={16} />} title="✓ Invoice Paid" sub="$1,200 · Acme Studio" />
+          <FloatCard className="-right-3 top-28 hidden sm:block" delay="0.9s" accent="#5B7CFF" icon={<UserPlus size={16} />} title="✓ New Client Added" sub="Northwind Co." />
+          <FloatCard className="-left-5 bottom-12 hidden lg:block" delay="1.5s" accent="#00D4FF" icon={<CheckCircle2 size={16} />} title="✓ Task Completed" sub="Send proposal" />
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {features.map((f, i) => (
-              <div key={i} className="card card-hover p-6 group">
-                <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
-                  style={{ background: `${f.color}15`, border: `1px solid ${f.color}25` }}>
-                  <f.icon size={20} style={{ color: f.color }} />
-                </div>
-                <h3 className="font-syne font-600 text-lg mb-2">{f.title}</h3>
-                <p className="text-white/50 text-sm leading-relaxed">{f.desc}</p>
+          <div className="overflow-hidden rounded-2xl border p-2" style={{ borderColor: C.border, background: 'rgba(13,19,38,0.7)', backdropFilter: 'blur(12px)', boxShadow: '0 50px 140px -40px rgba(91,124,255,0.5)' }}>
+            <div className="rounded-xl border p-4 sm:p-5" style={{ borderColor: C.border, background: 'rgba(0,0,0,0.5)' }}>
+              <div className="mb-4 flex items-center justify-between">
+                <div className="flex items-center gap-2"><Logo className="h-6 w-6" /><span className="text-sm font-semibold">Dashboard</span></div>
+                <div className="flex gap-1.5">{['#5B7CFF', '#8A5BFF', '#00D4FF'].map((c) => <span key={c} className="h-2.5 w-2.5 rounded-full" style={{ background: c, opacity: 0.7 }} />)}</div>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── WHO IT'S FOR ──────────────────────── */}
-      <section className="py-20 px-6 border-y border-white/5">
-        <div className="max-w-6xl mx-auto">
-          <p className="text-center text-white/30 text-sm uppercase tracking-widest mb-10">Built for every small business</p>
-          <div className="flex flex-wrap justify-center gap-3">
-            {['💻 Freelancers', '🎨 Agencies', '🧑‍💼 Consultants', '🔧 Trades & Services',
-              '📸 Studios', '🏗️ Contractors', '⚖️ Small Firms', '🛠️ Solo Operators'].map(b => (
-              <div key={b} className="px-4 py-2.5 rounded-full border border-white/8 bg-white/3 text-sm text-white/60">
-                {b}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── PRICING ───────────────────────────── */}
-      <section id="pricing" className="py-24 px-6">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="font-syne text-4xl font-700 mb-4">
-              Simple pricing.<br />
-              <span className="gradient-text">One workspace, not ten tools.</span>
-            </h2>
-            <p className="text-white/50">
-              Flowly replaces a whole stack of apps. Start free, upgrade when you grow.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6">
-            {plans.map((plan, i) => (
-              <div key={i} className={`relative rounded-2xl p-6 ${
-                plan.highlighted
-                  ? 'bg-gradient-to-b from-[#00B4FF10] to-[#7B2FFF10] border-2 border-[#7B2FFF50]'
-                  : 'card'
-              }`}
-                style={plan.highlighted ? { boxShadow: '0 0 60px rgba(123,47,255,0.12)' } : {}}>
-
-                {plan.highlighted && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-xs font-semibold gradient-bg">
-                    Most Popular
+              <div className="grid grid-cols-3 gap-3">
+                {[{ l: 'Revenue', v: '$12.4k', d: '+12%', a: '#8A5BFF', I: DollarSign }, { l: 'Clients', v: '28', d: '', a: '#5B7CFF', I: Users }, { l: 'Projects', v: '6', d: '', a: '#00D4FF', I: FolderKanban }].map((s) => (
+                  <div key={s.l} className="rounded-xl border p-4" style={{ borderColor: C.border, background: C.card }}>
+                    <div className="flex items-center justify-between"><span className="text-[11px]" style={{ color: C.sub }}>{s.l}</span><s.I size={14} style={{ color: s.a }} /></div>
+                    <p className="mt-2 font-syne text-xl font-bold tabular-nums">{s.v}</p>
+                    {s.d && <p className="text-[11px] font-semibold" style={{ color: C.success }}>{s.d}</p>}
                   </div>
-                )}
-
-                <div className="mb-5">
-                  <h3 className="font-syne font-600 text-lg mb-1">{plan.name}</h3>
-                  <p className="text-white/40 text-sm">{plan.desc}</p>
-                </div>
-
-                <div className="mb-6">
-                  <span className="font-syne text-4xl font-700">{plan.price}</span>
-                  <span className="text-white/40 text-sm">/month</span>
-                </div>
-
-                <ul className="space-y-3 mb-8">
-                  {plan.features.map((f, j) => (
-                    <li key={j} className="flex items-center gap-2.5 text-sm text-white/65">
-                      <Check size={14} className="text-[#00B4FF] flex-shrink-0" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-
-                <Link href="/signup"
-                  className={`block text-center py-3 rounded-xl font-medium text-sm transition-all ${
-                    plan.highlighted
-                      ? 'btn-primary'
-                      : 'btn-ghost'
-                  }`}>
-                  {plan.cta}
-                </Link>
+                ))}
               </div>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border p-3" style={{ borderColor: C.border, background: C.card }}>
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'rgba(180,187,208,0.6)' }}>Today's tasks</p>
+                  {[['Send proposal to Northwind', '#EF4444'], ['Review brand assets', '#F59E0B'], ['Invoice #1042 follow-up', '#22C55E']].map(([t, c]) => (
+                    <div key={t} className="flex items-center gap-2.5 py-1.5"><span className="h-1.5 w-1.5 rounded-full" style={{ background: c }} /><span className="text-xs" style={{ color: C.sub }}>{t}</span></div>
+                  ))}
+                </div>
+                <div className="rounded-xl border p-3" style={{ borderColor: C.border, background: C.card }}>
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'rgba(180,187,208,0.6)' }}>Recent activity</p>
+                  {[['Invoice #1042 paid', '#22C55E'], ['Project "Rebrand" created', '#8A5BFF'], ['Client "Acme" added', '#5B7CFF']].map(([t, c]) => (
+                    <div key={t} className="flex items-center gap-2.5 py-1.5"><span className="h-2 w-2 rounded-full" style={{ background: c }} /><span className="truncate text-xs" style={{ color: C.sub }}>{t}</span></div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* ════ TRUST TICKER ════ */}
+      <section className="border-y py-12" style={{ borderColor: C.border }}>
+        <p className="mb-7 text-center text-sm" style={{ color: 'rgba(180,187,208,0.6)' }}>Built for modern businesses of every kind</p>
+        <div className="relative">
+          <div className="flex w-max animate-marquee gap-4 pr-4 hover:[animation-play-state:paused]">
+            {[...tickerItems, ...tickerItems].map((t, i) => (
+              <span key={i} className="rounded-full border px-6 py-2.5 text-sm font-medium" style={{ borderColor: C.border, background: 'rgba(13,19,38,0.6)', color: C.sub }}>{t}</span>
+            ))}
+          </div>
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-32" style={{ background: 'linear-gradient(90deg, #000, transparent)' }} />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-32" style={{ background: 'linear-gradient(270deg, #000, transparent)' }} />
+        </div>
+      </section>
+
+      {/* ════ FEATURES ════ */}
+      <section id="features" className="px-5 py-24 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <Reveal className="mx-auto mb-16 max-w-2xl text-center">
+            <h2 className="font-syne text-4xl font-bold lg:text-5xl">Everything your business needs. <span style={{ background: BRAND, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Nothing it doesn't.</span></h2>
+            <p className="mt-4" style={{ color: C.sub }}>One intelligent workspace that replaces a whole stack of tools.</p>
+          </Reveal>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {features.map((f, i) => (
+              <Reveal key={f.title} delay={(i % 4) * 0.06}>
+                <motion.div whileHover={{ y: -6 }} transition={{ duration: 0.3, ease: EASE }} className="h-full rounded-2xl border p-6" style={{ borderColor: C.border, background: 'rgba(13,19,38,0.7)', backdropFilter: 'blur(12px)' }}>
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl" style={{ background: BRAND, boxShadow: '0 8px 24px -6px rgba(91,124,255,0.6)' }}><f.Icon size={20} className="text-white" /></div>
+                  <h3 className="font-syne text-base font-semibold">{f.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed" style={{ color: C.sub }}>{f.desc}</p>
+                </motion.div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── CTA ───────────────────────────────── */}
-      <section className="py-24 px-6">
-        <div className="max-w-3xl mx-auto text-center">
-          <div className="relative rounded-3xl overflow-hidden p-12"
-            style={{ background: 'linear-gradient(135deg, rgba(0,180,255,0.08), rgba(123,47,255,0.08))', border: '1px solid rgba(123,47,255,0.2)' }}>
-            <div className="absolute inset-0 opacity-5"
-              style={{ background: 'radial-gradient(ellipse at center, #7B2FFF 0%, transparent 70%)' }} />
-            <div className="relative">
-              <div className="flex justify-center mb-6">
-                <Logo className="w-16 h-16" />
-              </div>
-              <h2 className="font-syne text-4xl font-700 mb-4">
-                Ready to organize your whole business?
-              </h2>
-              <p className="text-white/50 mb-8 max-w-md mx-auto">
-                Join small businesses running on Flowly. Start free, upgrade when you’re ready.
-              </p>
-              <Link href="/signup"
-                className="btn-primary inline-flex items-center gap-2 px-8 py-4 text-base">
-                Start Free Today
-                <ArrowRight size={16} />
-              </Link>
-              <p className="mt-4 text-xs text-white/30">No credit card · Free forever plan · 5-minute setup</p>
-            </div>
+      {/* ════ FEATURE EXPLORER ════ */}
+      <section className="px-5 py-20 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <Reveal className="mb-14 text-center">
+            <h2 className="font-syne text-4xl font-bold lg:text-5xl">One workspace. <span style={{ color: C.accent }}>Every part of your business.</span></h2>
+            <p className="mx-auto mt-4 max-w-xl" style={{ color: C.sub }}>Explore the modules that run your day — from your first client to your final invoice.</p>
+          </Reveal>
+          <Reveal><FeatureExplorer /></Reveal>
+        </div>
+      </section>
+
+      {/* ════ HOW IT WORKS ════ */}
+      <section id="how-it-works" className="px-5 py-24 lg:px-8">
+        <div className="mx-auto max-w-5xl">
+          <Reveal className="mb-16 text-center"><h2 className="font-syne text-4xl font-bold lg:text-5xl">Up and running in <span style={{ color: C.accent }}>3 steps.</span></h2></Reveal>
+          <div className="relative grid gap-6 md:grid-cols-3">
+            <div className="pointer-events-none absolute left-0 right-0 top-12 hidden h-px md:block" style={{ background: 'linear-gradient(90deg, transparent, rgba(91,124,255,0.5), rgba(0,212,255,0.5), transparent)' }} />
+            {steps.map((s, i) => (
+              <Reveal key={s.n} delay={i * 0.1}>
+                <div className="h-full rounded-2xl border p-7" style={{ borderColor: C.border, background: 'rgba(13,19,38,0.7)', backdropFilter: 'blur(12px)' }}>
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full font-syne text-lg font-bold" style={{ background: 'rgba(91,124,255,0.15)', color: C.primary, border: `1px solid ${C.border}` }}>{s.n}</div>
+                  <h3 className="font-syne text-xl font-semibold">{s.title}</h3>
+                  <p className="mt-2 text-sm" style={{ color: C.sub }}>{s.desc}</p>
+                </div>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── FOOTER ────────────────────────────── */}
-      <footer className="border-t border-white/5 py-10 px-6">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <Logo className="w-6 h-6" />
-            <span className="font-syne font-600 text-sm">Flowly</span>
+      {/* ════ PRICING ════ */}
+      <section id="pricing" className="px-5 py-24 lg:px-8">
+        <div className="mx-auto max-w-5xl">
+          <Reveal className="mb-16 text-center">
+            <h2 className="font-syne text-4xl font-bold lg:text-5xl">Simple, scalable pricing.</h2>
+            <p className="mt-4" style={{ color: C.sub }}>One workspace replaces a whole stack of tools. Start free.</p>
+          </Reveal>
+          <div className="grid gap-5 md:grid-cols-3">
+            {pricing.map((p, i) => (
+              <Reveal key={p.name} delay={i * 0.08}>
+                <motion.div whileHover={{ y: -6 }} transition={{ duration: 0.3, ease: EASE }} className="relative h-full rounded-2xl border p-6"
+                  style={{ background: p.highlighted ? 'linear-gradient(180deg, rgba(91,124,255,0.12), rgba(138,91,255,0.06))' : C.card, borderColor: p.highlighted ? 'rgba(91,124,255,0.5)' : C.border, boxShadow: p.highlighted ? '0 30px 80px -30px rgba(91,124,255,0.6)' : 'none' }}>
+                  {p.highlighted && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-[11px] font-semibold text-white" style={{ background: BRAND }}>Most Popular</span>}
+                  <h3 className="font-syne text-lg font-semibold">{p.name}</h3>
+                  <p className="mt-1 text-xs" style={{ color: C.sub }}>{p.desc}</p>
+                  <div className="mt-4 flex items-end gap-1"><span className="font-syne text-4xl font-bold">{p.price}</span><span className="mb-1 text-sm" style={{ color: C.sub }}>{p.period}</span></div>
+                  <ul className="mt-5 space-y-2.5">
+                    {p.features.map((f) => <li key={f} className="flex items-start gap-2 text-sm" style={{ color: C.sub }}><Check size={15} className="mt-0.5 flex-shrink-0" style={{ color: C.accent }} />{f}</li>)}
+                  </ul>
+                  <Link href="/signup" className="mt-6 block rounded-xl py-2.5 text-center text-sm font-semibold transition" style={p.highlighted ? { background: BRAND, color: '#fff' } : { border: `1px solid ${C.border}`, color: '#fff' }}>{p.cta}</Link>
+                </motion.div>
+              </Reveal>
+            ))}
           </div>
-          <p className="text-xs text-white/25">© 2026 Flowly. The operating system for small businesses.</p>
-          <div className="flex gap-6 text-xs text-white/30">
-            <a href="#" className="hover:text-white/60 transition-colors">Privacy</a>
-            <a href="#" className="hover:text-white/60 transition-colors">Terms</a>
-            <a href="#" className="hover:text-white/60 transition-colors">Contact</a>
+        </div>
+      </section>
+
+      {/* ════ FAQ ════ */}
+      <section id="faq" className="px-5 py-24 lg:px-8">
+        <div className="mx-auto max-w-3xl">
+          <Reveal className="mb-12 text-center"><h2 className="font-syne text-4xl font-bold lg:text-5xl">Frequently asked questions</h2></Reveal>
+          <div className="space-y-3">
+            {faqs.map((f, i) => (
+              <Reveal key={i} delay={i * 0.04}>
+                <div className="overflow-hidden rounded-2xl border" style={{ borderColor: C.border, background: 'rgba(13,19,38,0.7)', backdropFilter: 'blur(12px)' }}>
+                  <button onClick={() => setFaqOpen(faqOpen === i ? null : i)} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left">
+                    <span className="font-medium">{f.q}</span>
+                    <ChevronDown size={18} className={`flex-shrink-0 transition-transform ${faqOpen === i ? 'rotate-180' : ''}`} style={{ color: C.sub }} />
+                  </button>
+                  {faqOpen === i && <p className="px-5 pb-5 text-sm leading-relaxed" style={{ color: C.sub }}>{f.a}</p>}
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ════ FINAL CTA ════ */}
+      <section className="px-5 py-24 lg:px-8">
+        <Reveal className="relative mx-auto max-w-4xl overflow-hidden rounded-3xl p-10 text-center lg:p-16">
+          <div className="absolute inset-0 rounded-3xl border" style={{ background: 'linear-gradient(135deg, rgba(91,124,255,0.14), rgba(138,91,255,0.10), rgba(0,212,255,0.08))', borderColor: 'rgba(91,124,255,0.3)' }} />
+          <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full opacity-30 blur-[100px]" style={{ background: 'radial-gradient(circle, #5B7CFF, transparent 70%)' }} />
+          <div className="relative">
+            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl" style={{ background: BRAND }}><Logo className="h-9 w-9" /></div>
+            <h2 className="font-syne text-4xl font-bold lg:text-5xl">Everything your business needs.<br />One beautiful workspace.</h2>
+            <p className="mx-auto mt-4 max-w-md" style={{ color: C.sub }}>Stop switching between five different tools. Run your business from one intelligent platform.</p>
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <motion.div whileHover={{ scale: 1.035 }} whileTap={{ scale: 0.97 }} transition={{ duration: 0.25, ease: EASE }}>
+                <Link href="/signup" className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-base font-semibold text-white sm:w-auto" style={{ background: BRAND, boxShadow: '0 12px 48px -12px rgba(91,124,255,0.7)' }}>Start Free <ArrowRight size={16} /></Link>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.035 }} whileTap={{ scale: 0.97 }} transition={{ duration: 0.25, ease: EASE }}>
+                <Link href="/login" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border px-7 py-3.5 text-base font-medium sm:w-auto" style={{ borderColor: C.border, color: '#fff', background: 'rgba(255,255,255,0.03)' }}>Book Demo</Link>
+              </motion.div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ════ FOOTER ════ */}
+      <footer className="border-t px-5 py-10 lg:px-8" style={{ borderColor: C.border }}>
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 md:flex-row">
+          <div className="flex items-center gap-2"><Logo className="h-6 w-6" /><span className="font-syne font-semibold">Flowly</span></div>
+          <p className="text-xs" style={{ color: 'rgba(180,187,208,0.55)' }}>© 2026 Flowly. The AI Operating System for Small Businesses.</p>
+          <div className="flex gap-6 text-xs" style={{ color: C.sub }}>
+            <a href="#" className="transition-colors hover:text-white">Privacy</a>
+            <a href="#" className="transition-colors hover:text-white">Terms</a>
+            <a href="#" className="transition-colors hover:text-white">Contact</a>
           </div>
         </div>
       </footer>
