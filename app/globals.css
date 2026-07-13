@@ -147,6 +147,43 @@
   --shadow-elevated: 0 12px 32px -10px rgba(20,20,28,0.18);
 }
 
+/* ═══════════════════════════════════════════════
+   LANDING PAGE THEME TOKENS (--l-*)
+   Used by app/page.tsx + landing components.
+   ═══════════════════════════════════════════════ */
+[data-theme="dark"] {
+  --l-bg: #000000;
+  --l-nav: rgba(0,0,0,0.6);
+  --l-heading: #ffffff;
+  --l-sub: #B4BBD0;
+  --l-sub-dim: rgba(180,187,208,0.6);
+  --l-border: rgba(255,255,255,0.08);
+  --l-card: #0D1326;
+  --l-card-glass: rgba(13,19,38,0.7);
+  --l-card-solid: rgba(13,19,38,0.92);
+  --l-panel: rgba(5,8,22,0.55);
+  --l-frame: #0D1326;
+  --l-frame-inner: rgba(0,0,0,0.5);
+  --l-badge-text: #CBD3EC;
+  --l-checkbox: rgba(255,255,255,0.25);
+}
+[data-theme="light"] {
+  --l-bg: #F7F8FC;
+  --l-nav: rgba(247,248,252,0.78);
+  --l-heading: #14161F;
+  --l-sub: #4A5068;
+  --l-sub-dim: rgba(74,80,104,0.72);
+  --l-border: rgba(20,22,40,0.10);
+  --l-card: #FFFFFF;
+  --l-card-glass: rgba(255,255,255,0.8);
+  --l-card-solid: rgba(255,255,255,0.95);
+  --l-panel: rgba(244,245,250,0.85);
+  --l-frame: #E8EAF2;
+  --l-frame-inner: rgba(255,255,255,0.7);
+  --l-badge-text: #3A4160;
+  --l-checkbox: rgba(20,22,40,0.3);
+}
+
 * { box-sizing: border-box; }
 
 /* Anchor navigation — land below the fixed navbar, scroll smoothly unless the user prefers otherwise */

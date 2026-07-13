@@ -107,13 +107,16 @@ export const Card = ({
       style={{
         rotateX: rotate,
         scale,
-        // Flowly frame — brand glow + layered depth instead of the stock gray bezel
+        // Flowly frame — brand glow + layered depth instead of the stock gray bezel.
+        // Theme-aware via landing tokens, with dark fallbacks for standalone use.
+        background: "var(--l-frame, #0D1326)",
+        borderColor: "var(--l-border, rgba(255,255,255,0.10))",
         boxShadow:
           "0 40px 140px -40px rgba(91,124,255,0.45), 0 9px 20px rgba(0,0,0,0.30), 0 37px 37px rgba(0,0,0,0.26), 0 84px 50px rgba(0,0,0,0.15)",
       }}
-      className="mx-auto -mt-12 h-[30rem] w-full max-w-5xl rounded-[30px] border border-[rgba(255,255,255,0.10)] bg-[#0D1326] p-2 md:h-[40rem] md:p-6"
+      className="mx-auto -mt-12 h-[30rem] w-full max-w-5xl rounded-[30px] border p-2 md:h-[40rem] md:p-6"
     >
-      <div className="h-full w-full overflow-hidden rounded-2xl bg-[rgba(0,0,0,0.5)] md:rounded-2xl md:p-4">
+      <div className="h-full w-full overflow-hidden rounded-2xl md:rounded-2xl md:p-4" style={{ background: "var(--l-frame-inner, rgba(0,0,0,0.5))" }}>
         {children}
       </div>
     </motion.div>

@@ -1,10 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
-  Menu, X, ArrowRight, Check, ChevronDown, Play, Sparkles,
+  Menu, X, ArrowRight, Check, ChevronDown, Play, Sparkles, Sun, Moon,
   LayoutDashboard, Users, FolderKanban, CheckSquare, FileText, Receipt, Activity, Settings,
   DollarSign, UserPlus, CheckCircle2,
 } from 'lucide-react'
@@ -13,7 +13,7 @@ import FeatureExplorer from '@/components/landing/FeatureExplorer'
 import { ContainerScroll } from '@/components/ui/container-scroll-animation'
 import RotatingEarth from '@/components/ui/wireframe-dotted-globe'
 
-const C = { card: '#0D1326', primary: '#5B7CFF', secondary: '#8A5BFF', accent: '#00D4FF', sub: '#B4BBD0', success: '#22C55E', border: 'rgba(255,255,255,0.08)' }
+const C = { card: 'var(--l-card)', primary: '#5B7CFF', secondary: '#8A5BFF', accent: '#00D4FF', sub: 'var(--l-sub)', success: '#22C55E', border: 'var(--l-border)' }
 const BRAND = 'linear-gradient(120deg, #5B7CFF 0%, #8A5BFF 55%, #00D4FF 120%)'
 const EASE = [0.16, 1, 0.3, 1] as const
 
@@ -57,7 +57,7 @@ function Reveal({ children, delay = 0, className = '' }: { children: React.React
 function FloatCard({ icon, title, sub, accent, className = '', delay = '0s' }: { icon: React.ReactNode; title: string; sub: string; accent: string; className?: string; delay?: string }) {
   return (
     <div className={`absolute z-20 animate-float ${className}`} style={{ animationDelay: delay }}>
-      <div className="flex items-center gap-3 rounded-2xl border px-4 py-3 shadow-2xl" style={{ background: 'rgba(13,19,38,0.9)', borderColor: C.border, backdropFilter: 'blur(12px)' }}>
+      <div className="flex items-center gap-3 rounded-2xl border px-4 py-3 shadow-2xl" style={{ background: 'var(--l-card-solid)', borderColor: C.border, backdropFilter: 'blur(12px)' }}>
         <span className="flex h-9 w-9 items-center justify-center rounded-xl" style={{ background: `${accent}1f`, color: accent }}>{icon}</span>
         <div><p className="text-sm font-semibold text-white">{title}</p><p className="text-[11px]" style={{ color: C.sub }}>{sub}</p></div>
       </div>
@@ -68,54 +68,90 @@ function FloatCard({ icon, title, sub, accent, className = '', delay = '0s' }: {
 export default function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [faqOpen, setFaqOpen] = useState<number | null>(0)
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+
+  useEffect(() => {
+    const saved = localStorage.getItem('flowly-landing-theme')
+    if (saved === 'light' || saved === 'dark') setTheme(saved)
+  }, [])
+
+  const toggleTheme = () =>
+    setTheme((t) => {
+      const next = t === 'dark' ? 'light' : 'dark'
+      localStorage.setItem('flowly-landing-theme', next)
+      return next
+    })
 
   return (
-    <div data-theme="dark" dir="ltr" className="min-h-screen overflow-x-hidden bg-black text-white">
+    <div data-theme={theme} dir="ltr" className="min-h-screen overflow-x-hidden text-white transition-colors duration-300" style={{ background: 'var(--l-bg)' }}>
 
       {/* ════ NAV ════ */}
-      <nav className="fixed inset-x-0 top-0 z-50 border-b backdrop-blur-xl" style={{ borderColor: C.border, background: 'rgba(0,0,0,0.6)' }}>
+      <nav className="fixed inset-x-0 top-0 z-50 border-b backdrop-blur-xl" style={{ borderColor: C.border, background: 'var(--l-nav)' }}>
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-8">
           <Link href="/" className="flex items-center gap-2.5"><Logo className="h-8 w-8" /><span className="font-syne text-lg font-bold">Flowly</span></Link>
           <div className="hidden items-center gap-8 md:flex">
             {['Features', 'How it works', 'Pricing', 'FAQ'].map((i) => <a key={i} href={`#${i.toLowerCase().replace(/ /g, '-')}`} className="text-sm transition-colors hover:text-white" style={{ color: C.sub }}>{i}</a>)}
           </div>
           <div className="hidden items-center gap-3 md:flex">
+            <button onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} className="flex h-10 w-10 items-center justify-center rounded-xl border transition-opacity hover:opacity-80" style={{ borderColor: C.border, color: C.sub }}>
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
             <Link href="/login" className="px-4 py-2 text-sm transition-colors hover:text-white" style={{ color: C.sub }}>Sign in</Link>
-            <Link href="/signup" className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90" style={{ background: BRAND }}>Get Started</Link>
+            <Link href="/signup" className="rounded-xl px-5 py-2.5 text-sm font-semibold text-[#fff] transition hover:opacity-90" style={{ background: BRAND }}>Get Started</Link>
           </div>
-          <button className="flex h-11 w-11 items-center justify-center md:hidden" style={{ color: C.sub }} onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
+          <div className="flex items-center gap-1 md:hidden">
+            <button onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} className="flex h-11 w-11 items-center justify-center" style={{ color: C.sub }}>
+              {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
+            <button className="flex h-11 w-11 items-center justify-center" style={{ color: C.sub }} onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
+          </div>
         </div>
+        {/* Brand hairline under the nav */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px" style={{ background: 'linear-gradient(90deg, transparent 5%, rgba(91,124,255,0.5), rgba(138,91,255,0.4), rgba(0,212,255,0.45), transparent 95%)' }} />
         {menuOpen && (
-          <div className="space-y-3 border-t px-5 py-4 md:hidden" style={{ borderColor: C.border, background: '#000' }}>
+          <div className="space-y-3 border-t px-5 py-4 md:hidden" style={{ borderColor: C.border, background: 'var(--l-bg)' }}>
             {['Features', 'How it works', 'Pricing', 'FAQ'].map((i) => <a key={i} href={`#${i.toLowerCase().replace(/ /g, '-')}`} onClick={() => setMenuOpen(false)} className="block py-2" style={{ color: C.sub }}>{i}</a>)}
             <Link href="/login" className="block rounded-xl border py-3 text-center font-medium" style={{ borderColor: C.border, color: '#fff' }}>Sign in</Link>
-            <Link href="/signup" className="block rounded-xl py-3 text-center font-semibold text-white" style={{ background: BRAND }}>Get Started</Link>
+            <Link href="/signup" className="block rounded-xl py-3 text-center font-semibold text-[#fff]" style={{ background: BRAND }}>Get Started</Link>
           </div>
         )}
       </nav>
 
       {/* ════ HERO ════ */}
       <section className="relative px-5 pt-36 pb-0 lg:px-8 lg:pt-44">
+        {/* Atmosphere: navy wash from the top so the page never reads as flat black */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[720px]" style={{ background: 'radial-gradient(ellipse 85% 55% at 50% -12%, rgba(91,124,255,0.16) 0%, rgba(138,91,255,0.07) 45%, transparent 72%)' }} />
+        {/* Fine brand grid, fading out below the headline */}
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-[560px] opacity-[0.14]"
+          style={{
+            backgroundImage: 'linear-gradient(rgba(122,146,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(122,146,255,0.5) 1px, transparent 1px)',
+            backgroundSize: '52px 52px',
+            maskImage: 'radial-gradient(ellipse 68% 58% at 50% 0%, black 25%, transparent 72%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 68% 58% at 50% 0%, black 25%, transparent 72%)',
+          }}
+        />
         <div className="pointer-events-none absolute left-1/2 top-0 h-[620px] w-[920px] -translate-x-1/2 rounded-full opacity-40 blur-[160px]" style={{ background: 'radial-gradient(ellipse, rgba(91,124,255,0.5) 0%, rgba(138,91,255,0.35) 45%, transparent 72%)' }} />
         <div className="pointer-events-none absolute right-10 top-72 h-80 w-80 rounded-full opacity-25 blur-[130px]" style={{ background: 'radial-gradient(circle, #00D4FF 0%, transparent 70%)' }} />
+        <div className="pointer-events-none absolute -left-20 top-40 h-72 w-72 rounded-full opacity-20 blur-[120px]" style={{ background: 'radial-gradient(circle, #8A5BFF 0%, transparent 70%)' }} />
 
         <div className="relative z-10 mx-auto max-w-4xl text-center">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="mb-7 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs" style={{ borderColor: C.border, background: 'rgba(255,255,255,0.04)', color: C.sub }}>
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="mb-7 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs" style={{ borderColor: 'rgba(91,124,255,0.35)', background: 'linear-gradient(120deg, rgba(91,124,255,0.12), rgba(138,91,255,0.08), rgba(0,212,255,0.10))', color: 'var(--l-badge-text)', boxShadow: '0 0 24px -8px rgba(91,124,255,0.45), inset 0 1px 0 rgba(255,255,255,0.06)' }}>
             <Sparkles size={13} style={{ color: C.accent }} /> The AI Operating System for Small Businesses
           </motion.div>
           <motion.h1 initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.8, ease: EASE, delay: 0.05 }} className="font-syne text-5xl font-extrabold leading-[1.04] sm:text-6xl lg:text-7xl">
             Run Your Entire Business.<br />
-            <span style={{ background: 'linear-gradient(120deg, #ffffff 10%, #5B7CFF 60%, #00D4FF 110%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>From One Intelligent Workspace.</span>
+            <span className="animate-gradient-pan" style={{ backgroundImage: 'linear-gradient(120deg, var(--l-heading) 0%, #5B7CFF 35%, #8A5BFF 55%, #00D4FF 75%, var(--l-heading) 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>From One Intelligent Workspace.</span>
           </motion.h1>
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.18 }} className="mx-auto mt-6 max-w-2xl text-base leading-relaxed sm:text-lg" style={{ color: C.sub }}>
             Manage clients, projects, tasks, documents, invoices and your daily operations from one beautifully designed platform built for freelancers, agencies and small businesses.
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.28 }} className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <motion.div whileHover={{ scale: 1.035 }} whileTap={{ scale: 0.97 }} transition={{ duration: 0.25, ease: EASE }}>
-              <Link href="/signup" className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-8 py-3.5 text-base font-semibold text-white sm:w-auto" style={{ background: BRAND, boxShadow: '0 12px 48px -12px rgba(91,124,255,0.7)' }}>Get Started <ArrowRight size={17} /></Link>
+              <Link href="/signup" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(255,255,255,0.15)] px-8 py-3.5 text-base font-semibold text-[#fff] sm:w-auto" style={{ background: BRAND, boxShadow: '0 12px 48px -10px rgba(91,124,255,0.8), 0 0 32px -8px rgba(0,212,255,0.35), inset 0 1px 0 rgba(255,255,255,0.25)' }}>Get Started <ArrowRight size={17} /></Link>
             </motion.div>
             <motion.div whileHover={{ scale: 1.035 }} whileTap={{ scale: 0.97 }} transition={{ duration: 0.25, ease: EASE }}>
-              <Link href="/demo" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border px-8 py-3.5 text-base font-medium sm:w-auto" style={{ borderColor: C.border, color: '#fff', background: 'rgba(255,255,255,0.03)' }}><Play size={15} /> See it in action</Link>
+              <Link href="/demo" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border px-8 py-3.5 text-base font-medium backdrop-blur-sm transition-colors sm:w-auto" style={{ borderColor: 'rgba(91,124,255,0.3)', color: '#fff', background: 'rgba(91,124,255,0.07)' }}><Play size={15} style={{ color: C.accent }} /> See it in action</Link>
             </motion.div>
           </motion.div>
         </div>
@@ -133,7 +169,7 @@ export default function LandingPage() {
               </>
             }
           >
-            <div className="relative flex h-full w-full flex-col rounded-2xl border p-4 sm:p-5" style={{ borderColor: C.border, background: 'rgba(13,19,38,0.55)' }}>
+            <div className="relative flex h-full w-full flex-col rounded-2xl border p-4 sm:p-5" style={{ borderColor: C.border, background: 'var(--l-card-glass)' }}>
               <FloatCard className="right-5 top-16 hidden md:block" delay="0s" accent="#22C55E" icon={<DollarSign size={16} />} title="Invoice Paid" sub="$1,200 · Acme Studio" />
               <FloatCard className="left-5 bottom-20 hidden md:block" delay="0.9s" accent="#5B7CFF" icon={<UserPlus size={16} />} title="New Client Added" sub="Northwind Co." />
               <FloatCard className="right-8 bottom-40 hidden lg:block" delay="1.5s" accent="#00D4FF" icon={<CheckCircle2 size={16} />} title="Task Completed" sub="Send proposal" />
@@ -153,7 +189,7 @@ export default function LandingPage() {
               </div>
               <div className="mt-3 hidden min-h-0 flex-1 flex-col rounded-xl border p-4 md:flex" style={{ borderColor: C.border, background: C.card }}>
                 <div className="mb-3 flex items-center justify-between">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'rgba(180,187,208,0.6)' }}>Revenue — last 12 weeks</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--l-sub-dim)' }}>Revenue — last 12 weeks</p>
                   <span className="text-[11px] font-semibold" style={{ color: C.success }}>+18%</span>
                 </div>
                 <div className="flex min-h-0 flex-1 items-end gap-1.5">
@@ -164,13 +200,13 @@ export default function LandingPage() {
               </div>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border p-3" style={{ borderColor: C.border, background: C.card }}>
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'rgba(180,187,208,0.6)' }}>Today's tasks</p>
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--l-sub-dim)' }}>Today's tasks</p>
                   {[['Send proposal to Northwind', '#EF4444'], ['Review brand assets', '#F59E0B'], ['Invoice #1042 follow-up', '#22C55E']].map(([t, c]) => (
                     <div key={t} className="flex items-center gap-2.5 py-1.5"><span className="h-1.5 w-1.5 rounded-full" style={{ background: c }} /><span className="text-xs" style={{ color: C.sub }}>{t}</span></div>
                   ))}
                 </div>
                 <div className="rounded-xl border p-3" style={{ borderColor: C.border, background: C.card }}>
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'rgba(180,187,208,0.6)' }}>Recent activity</p>
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--l-sub-dim)' }}>Recent activity</p>
                   {[['Invoice #1042 paid', '#22C55E'], ['Project "Rebrand" created', '#8A5BFF'], ['Client "Acme" added', '#5B7CFF']].map(([t, c]) => (
                     <div key={t} className="flex items-center gap-2.5 py-1.5"><span className="h-2 w-2 rounded-full" style={{ background: c }} /><span className="truncate text-xs" style={{ color: C.sub }}>{t}</span></div>
                   ))}
@@ -183,15 +219,15 @@ export default function LandingPage() {
 
       {/* ════ TRUST TICKER ════ */}
       <section className="border-y py-12" style={{ borderColor: C.border }}>
-        <p className="mb-7 text-center text-sm" style={{ color: 'rgba(180,187,208,0.6)' }}>Built for modern businesses of every kind</p>
+        <p className="mb-7 text-center text-sm" style={{ color: 'var(--l-sub-dim)' }}>Built for modern businesses of every kind</p>
         <div className="relative">
           <div className="flex w-max animate-marquee gap-4 pr-4 hover:[animation-play-state:paused]">
             {[...tickerItems, ...tickerItems].map((t, i) => (
-              <span key={i} className="rounded-full border px-6 py-2.5 text-sm font-medium" style={{ borderColor: C.border, background: 'rgba(13,19,38,0.6)', color: C.sub }}>{t}</span>
+              <span key={i} className="rounded-full border px-6 py-2.5 text-sm font-medium" style={{ borderColor: C.border, background: 'var(--l-card-glass)', color: C.sub }}>{t}</span>
             ))}
           </div>
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-32" style={{ background: 'linear-gradient(90deg, #000, transparent)' }} />
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-32" style={{ background: 'linear-gradient(270deg, #000, transparent)' }} />
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-32" style={{ background: 'linear-gradient(90deg, var(--l-bg), transparent)' }} />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-32" style={{ background: 'linear-gradient(270deg, var(--l-bg), transparent)' }} />
         </div>
       </section>
 
@@ -205,8 +241,8 @@ export default function LandingPage() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {features.map((f, i) => (
               <Reveal key={f.title} delay={(i % 4) * 0.06}>
-                <motion.div whileHover={{ y: -6 }} transition={{ duration: 0.3, ease: EASE }} className="h-full rounded-2xl border p-6" style={{ borderColor: C.border, background: 'rgba(13,19,38,0.7)', backdropFilter: 'blur(12px)' }}>
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl" style={{ background: BRAND, boxShadow: '0 8px 24px -6px rgba(91,124,255,0.6)' }}><f.Icon size={20} className="text-white" /></div>
+                <motion.div whileHover={{ y: -6 }} transition={{ duration: 0.3, ease: EASE }} className="h-full rounded-2xl border p-6" style={{ borderColor: C.border, background: 'var(--l-card-glass)', backdropFilter: 'blur(12px)' }}>
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl" style={{ background: BRAND, boxShadow: '0 8px 24px -6px rgba(91,124,255,0.6)' }}><f.Icon size={20} className="text-[#fff]" /></div>
                   <h3 className="font-syne text-base font-semibold">{f.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed" style={{ color: C.sub }}>{f.desc}</p>
                 </motion.div>
@@ -235,7 +271,7 @@ export default function LandingPage() {
             <div className="pointer-events-none absolute left-0 right-0 top-12 hidden h-px md:block" style={{ background: 'linear-gradient(90deg, transparent, rgba(91,124,255,0.5), rgba(0,212,255,0.5), transparent)' }} />
             {steps.map((s, i) => (
               <Reveal key={s.n} delay={i * 0.1}>
-                <div className="h-full rounded-2xl border p-7" style={{ borderColor: C.border, background: 'rgba(13,19,38,0.7)', backdropFilter: 'blur(12px)' }}>
+                <div className="h-full rounded-2xl border p-7" style={{ borderColor: C.border, background: 'var(--l-card-glass)', backdropFilter: 'blur(12px)' }}>
                   <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full font-syne text-lg font-bold" style={{ background: 'rgba(91,124,255,0.15)', color: C.primary, border: `1px solid ${C.border}` }}>{s.n}</div>
                   <h3 className="font-syne text-xl font-semibold">{s.title}</h3>
                   <p className="mt-2 text-sm" style={{ color: C.sub }}>{s.desc}</p>
@@ -262,7 +298,7 @@ export default function LandingPage() {
           <Reveal delay={0.1}>
             <div className="mx-auto mt-12 grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3">
               {[['2,400+', 'Businesses on Flowly'], ['40+', 'Countries'], ['180k+', 'Tasks completed']].map(([v, l]) => (
-                <div key={l} className="rounded-2xl border p-6 text-center" style={{ borderColor: C.border, background: 'rgba(13,19,38,0.7)', backdropFilter: 'blur(12px)' }}>
+                <div key={l} className="rounded-2xl border p-6 text-center" style={{ borderColor: C.border, background: 'var(--l-card-glass)', backdropFilter: 'blur(12px)' }}>
                   <p className="font-syne text-3xl font-bold tabular-nums" style={{ background: BRAND, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>{v}</p>
                   <p className="mt-1 text-sm" style={{ color: C.sub }}>{l}</p>
                 </div>
@@ -284,7 +320,7 @@ export default function LandingPage() {
               <Reveal key={p.name} delay={i * 0.08}>
                 <motion.div whileHover={{ y: -6 }} transition={{ duration: 0.3, ease: EASE }} className="relative h-full rounded-2xl border p-6"
                   style={{ background: p.highlighted ? 'linear-gradient(180deg, rgba(91,124,255,0.12), rgba(138,91,255,0.06))' : C.card, borderColor: p.highlighted ? 'rgba(91,124,255,0.5)' : C.border, boxShadow: p.highlighted ? '0 30px 80px -30px rgba(91,124,255,0.6)' : 'none' }}>
-                  {p.highlighted && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-[11px] font-semibold text-white" style={{ background: BRAND }}>Most Popular</span>}
+                  {p.highlighted && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-[11px] font-semibold text-[#fff]" style={{ background: BRAND }}>Most Popular</span>}
                   <h3 className="font-syne text-lg font-semibold">{p.name}</h3>
                   <p className="mt-1 text-xs" style={{ color: C.sub }}>{p.desc}</p>
                   <div className="mt-4 flex items-end gap-1"><span className="font-syne text-4xl font-bold">{p.price}</span><span className="mb-1 text-sm" style={{ color: C.sub }}>{p.period}</span></div>
@@ -306,7 +342,7 @@ export default function LandingPage() {
           <div className="space-y-3">
             {faqs.map((f, i) => (
               <Reveal key={i} delay={i * 0.04}>
-                <div className="overflow-hidden rounded-2xl border" style={{ borderColor: C.border, background: 'rgba(13,19,38,0.7)', backdropFilter: 'blur(12px)' }}>
+                <div className="overflow-hidden rounded-2xl border" style={{ borderColor: C.border, background: 'var(--l-card-glass)', backdropFilter: 'blur(12px)' }}>
                   <button onClick={() => setFaqOpen(faqOpen === i ? null : i)} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left" aria-expanded={faqOpen === i}>
                     <span className="font-medium">{f.q}</span>
                     <ChevronDown size={18} className={`flex-shrink-0 transition-transform ${faqOpen === i ? 'rotate-180' : ''}`} style={{ color: C.sub }} />
@@ -330,7 +366,7 @@ export default function LandingPage() {
             <p className="mx-auto mt-4 max-w-md" style={{ color: C.sub }}>Stop switching between five different tools. Run your business from one intelligent platform.</p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <motion.div whileHover={{ scale: 1.035 }} whileTap={{ scale: 0.97 }} transition={{ duration: 0.25, ease: EASE }}>
-                <Link href="/signup" className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-base font-semibold text-white sm:w-auto" style={{ background: BRAND, boxShadow: '0 12px 48px -12px rgba(91,124,255,0.7)' }}>Start Free <ArrowRight size={16} /></Link>
+                <Link href="/signup" className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-base font-semibold text-[#fff] sm:w-auto" style={{ background: BRAND, boxShadow: '0 12px 48px -12px rgba(91,124,255,0.7)' }}>Start Free <ArrowRight size={16} /></Link>
               </motion.div>
               <motion.div whileHover={{ scale: 1.035 }} whileTap={{ scale: 0.97 }} transition={{ duration: 0.25, ease: EASE }}>
                 <Link href="/login" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border px-7 py-3.5 text-base font-medium sm:w-auto" style={{ borderColor: C.border, color: '#fff', background: 'rgba(255,255,255,0.03)' }}>Sign in</Link>
@@ -344,7 +380,7 @@ export default function LandingPage() {
       <footer className="border-t px-5 py-10 lg:px-8" style={{ borderColor: C.border }}>
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 md:flex-row">
           <div className="flex items-center gap-2"><Logo className="h-6 w-6" /><span className="font-syne font-semibold">Flowly</span></div>
-          <p className="text-xs" style={{ color: 'rgba(180,187,208,0.55)' }}>© 2026 Flowly. The AI Operating System for Small Businesses.</p>
+          <p className="text-xs" style={{ color: 'var(--l-sub-dim)' }}>© 2026 Flowly. The AI Operating System for Small Businesses.</p>
           <div className="flex gap-6 text-xs" style={{ color: C.sub }}>
             <Link href="/privacy" className="transition-colors hover:text-white">Privacy</Link>
             <Link href="/terms" className="transition-colors hover:text-white">Terms</Link>
