@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   LayoutDashboard, Users, FolderKanban, CheckSquare, FileText, Receipt, Activity, Settings,
   DollarSign, CalendarDays, Search, Check, Building, CreditCard, Lock,
+  FileSpreadsheet, FileImage, Presentation, Paperclip,
 } from 'lucide-react'
 
 const C = { card: '#0D1326', primary: '#5B7CFF', secondary: '#8A5BFF', accent: '#00D4FF', sub: '#B4BBD0', success: '#22C55E', border: 'rgba(255,255,255,0.08)' }
@@ -110,8 +111,18 @@ function PreviewDocuments() {
     <div>
       <div className="mb-3 flex items-center gap-2 rounded-lg border px-3 py-2 text-xs" style={{ borderColor: C.border, color: C.sub }}><Search size={13} /> Search documents…</div>
       <div className="grid grid-cols-3 gap-3">
-        {[['NDA.pdf', '📄'], ['Q2.xlsx', '📊'], ['Brief.doc', '📝'], ['Logo.png', '🖼️'], ['Deck.pdf', '📄'], ['Notes', '📎']].map(([n, e]) => (
-          <div key={n} className="rounded-xl border p-3" style={{ borderColor: C.border, background: C.card }}><span className="text-xl">{e}</span><p className="mt-2 truncate text-xs">{n}</p></div>
+        {[
+          { n: 'NDA.pdf', I: FileText, c: '#5B7CFF' },
+          { n: 'Q2.xlsx', I: FileSpreadsheet, c: '#22C55E' },
+          { n: 'Brief.doc', I: FileText, c: '#8A5BFF' },
+          { n: 'Logo.png', I: FileImage, c: '#00D4FF' },
+          { n: 'Deck.pdf', I: Presentation, c: '#F59E0B' },
+          { n: 'Notes', I: Paperclip, c: '#B4BBD0' },
+        ].map((f) => (
+          <div key={f.n} className="rounded-xl border p-3" style={{ borderColor: C.border, background: C.card }}>
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg" style={{ background: `${f.c}1f`, color: f.c }}><f.I size={16} /></span>
+            <p className="mt-2 truncate text-xs">{f.n}</p>
+          </div>
         ))}
       </div>
     </div>
@@ -172,14 +183,19 @@ const previews: Record<string, () => JSX.Element> = {
   documents: PreviewDocuments, invoices: PreviewInvoices, activity: PreviewActivity, workspace: PreviewWorkspace,
 }
 
+// Reused by the /demo guided tour
+export { previews as featurePreviews }
+
 export default function FeatureExplorer() {
   const [active, setActive] = useState(0)
+  const [paused, setPaused] = useState(false)
 
-  // Gently auto-advance so the section feels alive; user clicks override.
+  // Gently auto-advance so the section feels alive; stops for good once the user picks a tab.
   useEffect(() => {
+    if (paused) return
     const id = setInterval(() => setActive((i) => (i + 1) % tabs.length), 4200)
     return () => clearInterval(id)
-  }, [])
+  }, [paused])
 
   const tab = tabs[active]
   const Preview = previews[tab.key]
@@ -191,7 +207,7 @@ export default function FeatureExplorer() {
         {tabs.map((t, i) => {
           const isActive = i === active
           return (
-            <button key={t.key} onClick={() => setActive(i)} className="relative flex flex-shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors lg:flex-shrink">
+            <button key={t.key} onClick={() => { setPaused(true); setActive(i) }} aria-pressed={isActive} className="relative flex flex-shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors lg:flex-shrink">
               {isActive && <motion.span layoutId="feature-active" className="absolute inset-0 rounded-xl border" style={{ borderColor: 'rgba(91,124,255,0.4)', background: 'rgba(91,124,255,0.08)' }} transition={{ duration: 0.4, ease: EASE }} />}
               <span className="relative z-10 flex h-9 w-9 items-center justify-center rounded-lg" style={isActive ? { background: BRAND, color: '#fff' } : { background: 'rgba(255,255,255,0.04)', color: C.sub }}><t.Icon size={17} /></span>
               <span className="relative z-10 hidden lg:block">

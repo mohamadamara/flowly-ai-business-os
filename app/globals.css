@@ -149,6 +149,12 @@
 
 * { box-sizing: border-box; }
 
+/* Anchor navigation — land below the fixed navbar, scroll smoothly unless the user prefers otherwise */
+html { scroll-padding-top: 96px; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
 /* Base typography polish — crisp rendering + designed tracking */
 html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
 body { letter-spacing: -0.011em; }

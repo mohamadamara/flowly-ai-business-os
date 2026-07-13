@@ -83,11 +83,12 @@ export default function LandingPage() {
             <Link href="/login" className="px-4 py-2 text-sm transition-colors hover:text-white" style={{ color: C.sub }}>Sign in</Link>
             <Link href="/signup" className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90" style={{ background: BRAND }}>Get Started</Link>
           </div>
-          <button className="md:hidden" style={{ color: C.sub }} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
+          <button className="flex h-11 w-11 items-center justify-center md:hidden" style={{ color: C.sub }} onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
         </div>
         {menuOpen && (
           <div className="space-y-3 border-t px-5 py-4 md:hidden" style={{ borderColor: C.border, background: '#000' }}>
-            {['Features', 'How it works', 'Pricing', 'FAQ'].map((i) => <a key={i} href={`#${i.toLowerCase().replace(/ /g, '-')}`} onClick={() => setMenuOpen(false)} className="block py-1" style={{ color: C.sub }}>{i}</a>)}
+            {['Features', 'How it works', 'Pricing', 'FAQ'].map((i) => <a key={i} href={`#${i.toLowerCase().replace(/ /g, '-')}`} onClick={() => setMenuOpen(false)} className="block py-2" style={{ color: C.sub }}>{i}</a>)}
+            <Link href="/login" className="block rounded-xl border py-3 text-center font-medium" style={{ borderColor: C.border, color: '#fff' }}>Sign in</Link>
             <Link href="/signup" className="block rounded-xl py-3 text-center font-semibold text-white" style={{ background: BRAND }}>Get Started</Link>
           </div>
         )}
@@ -98,7 +99,7 @@ export default function LandingPage() {
         <div className="pointer-events-none absolute left-1/2 top-0 h-[620px] w-[920px] -translate-x-1/2 rounded-full opacity-40 blur-[160px]" style={{ background: 'radial-gradient(ellipse, rgba(91,124,255,0.5) 0%, rgba(138,91,255,0.35) 45%, transparent 72%)' }} />
         <div className="pointer-events-none absolute right-10 top-72 h-80 w-80 rounded-full opacity-25 blur-[130px]" style={{ background: 'radial-gradient(circle, #00D4FF 0%, transparent 70%)' }} />
 
-        <div className="relative mx-auto max-w-4xl text-center">
+        <div className="relative z-10 mx-auto max-w-4xl text-center">
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="mb-7 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs" style={{ borderColor: C.border, background: 'rgba(255,255,255,0.04)', color: C.sub }}>
             <Sparkles size={13} style={{ color: C.accent }} /> The AI Operating System for Small Businesses
           </motion.div>
@@ -114,13 +115,13 @@ export default function LandingPage() {
               <Link href="/signup" className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-8 py-3.5 text-base font-semibold text-white sm:w-auto" style={{ background: BRAND, boxShadow: '0 12px 48px -12px rgba(91,124,255,0.7)' }}>Get Started <ArrowRight size={17} /></Link>
             </motion.div>
             <motion.div whileHover={{ scale: 1.035 }} whileTap={{ scale: 0.97 }} transition={{ duration: 0.25, ease: EASE }}>
-              <Link href="/login" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border px-8 py-3.5 text-base font-medium sm:w-auto" style={{ borderColor: C.border, color: '#fff', background: 'rgba(255,255,255,0.03)' }}><Play size={15} /> Book Demo</Link>
+              <Link href="/demo" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border px-8 py-3.5 text-base font-medium sm:w-auto" style={{ borderColor: C.border, color: '#fff', background: 'rgba(255,255,255,0.03)' }}><Play size={15} /> See it in action</Link>
             </motion.div>
           </motion.div>
         </div>
 
-        {/* Hero dashboard preview — 3D scroll reveal */}
-        <div className="relative -mt-16 md:-mt-28">
+        {/* Hero dashboard preview — 3D scroll reveal (pointer-events off so its empty runway never blocks the hero CTAs) */}
+        <div className="pointer-events-none relative -mt-16 md:-mt-28">
           <ContainerScroll
             titleComponent={
               <>
@@ -306,7 +307,7 @@ export default function LandingPage() {
             {faqs.map((f, i) => (
               <Reveal key={i} delay={i * 0.04}>
                 <div className="overflow-hidden rounded-2xl border" style={{ borderColor: C.border, background: 'rgba(13,19,38,0.7)', backdropFilter: 'blur(12px)' }}>
-                  <button onClick={() => setFaqOpen(faqOpen === i ? null : i)} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left">
+                  <button onClick={() => setFaqOpen(faqOpen === i ? null : i)} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left" aria-expanded={faqOpen === i}>
                     <span className="font-medium">{f.q}</span>
                     <ChevronDown size={18} className={`flex-shrink-0 transition-transform ${faqOpen === i ? 'rotate-180' : ''}`} style={{ color: C.sub }} />
                   </button>
@@ -332,7 +333,7 @@ export default function LandingPage() {
                 <Link href="/signup" className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-base font-semibold text-white sm:w-auto" style={{ background: BRAND, boxShadow: '0 12px 48px -12px rgba(91,124,255,0.7)' }}>Start Free <ArrowRight size={16} /></Link>
               </motion.div>
               <motion.div whileHover={{ scale: 1.035 }} whileTap={{ scale: 0.97 }} transition={{ duration: 0.25, ease: EASE }}>
-                <Link href="/login" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border px-7 py-3.5 text-base font-medium sm:w-auto" style={{ borderColor: C.border, color: '#fff', background: 'rgba(255,255,255,0.03)' }}>Book Demo</Link>
+                <Link href="/login" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border px-7 py-3.5 text-base font-medium sm:w-auto" style={{ borderColor: C.border, color: '#fff', background: 'rgba(255,255,255,0.03)' }}>Sign in</Link>
               </motion.div>
             </div>
           </div>
@@ -345,9 +346,9 @@ export default function LandingPage() {
           <div className="flex items-center gap-2"><Logo className="h-6 w-6" /><span className="font-syne font-semibold">Flowly</span></div>
           <p className="text-xs" style={{ color: 'rgba(180,187,208,0.55)' }}>© 2026 Flowly. The AI Operating System for Small Businesses.</p>
           <div className="flex gap-6 text-xs" style={{ color: C.sub }}>
-            <a href="#" className="transition-colors hover:text-white">Privacy</a>
-            <a href="#" className="transition-colors hover:text-white">Terms</a>
-            <a href="#" className="transition-colors hover:text-white">Contact</a>
+            <Link href="/privacy" className="transition-colors hover:text-white">Privacy</Link>
+            <Link href="/terms" className="transition-colors hover:text-white">Terms</Link>
+            <a href="mailto:hello@flowly.app" className="transition-colors hover:text-white">Contact</a>
           </div>
         </div>
       </footer>
