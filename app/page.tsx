@@ -10,6 +10,8 @@ import {
 } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
 import FeatureExplorer from '@/components/landing/FeatureExplorer'
+import { ContainerScroll } from '@/components/ui/container-scroll-animation'
+import RotatingEarth from '@/components/ui/wireframe-dotted-globe'
 
 const C = { card: '#0D1326', primary: '#5B7CFF', secondary: '#8A5BFF', accent: '#00D4FF', sub: '#B4BBD0', success: '#22C55E', border: 'rgba(255,255,255,0.08)' }
 const BRAND = 'linear-gradient(120deg, #5B7CFF 0%, #8A5BFF 55%, #00D4FF 120%)'
@@ -92,7 +94,7 @@ export default function LandingPage() {
       </nav>
 
       {/* ════ HERO ════ */}
-      <section className="relative px-5 pt-36 pb-20 lg:px-8 lg:pt-44">
+      <section className="relative px-5 pt-36 pb-0 lg:px-8 lg:pt-44">
         <div className="pointer-events-none absolute left-1/2 top-0 h-[620px] w-[920px] -translate-x-1/2 rounded-full opacity-40 blur-[160px]" style={{ background: 'radial-gradient(ellipse, rgba(91,124,255,0.5) 0%, rgba(138,91,255,0.35) 45%, transparent 72%)' }} />
         <div className="pointer-events-none absolute right-10 top-72 h-80 w-80 rounded-full opacity-25 blur-[130px]" style={{ background: 'radial-gradient(circle, #00D4FF 0%, transparent 70%)' }} />
 
@@ -117,14 +119,24 @@ export default function LandingPage() {
           </motion.div>
         </div>
 
-        {/* Hero dashboard preview */}
-        <motion.div initial={{ opacity: 0, y: 40, filter: 'blur(10px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.9, ease: EASE, delay: 0.35 }} className="relative mx-auto mt-16 max-w-5xl">
-          <FloatCard className="-left-3 top-8 hidden sm:block" delay="0s" accent="#22C55E" icon={<DollarSign size={16} />} title="✓ Invoice Paid" sub="$1,200 · Acme Studio" />
-          <FloatCard className="-right-3 top-28 hidden sm:block" delay="0.9s" accent="#5B7CFF" icon={<UserPlus size={16} />} title="✓ New Client Added" sub="Northwind Co." />
-          <FloatCard className="-left-5 bottom-12 hidden lg:block" delay="1.5s" accent="#00D4FF" icon={<CheckCircle2 size={16} />} title="✓ Task Completed" sub="Send proposal" />
+        {/* Hero dashboard preview — 3D scroll reveal */}
+        <div className="relative -mt-16 md:-mt-28">
+          <ContainerScroll
+            titleComponent={
+              <>
+                <p className="text-sm font-medium" style={{ color: C.sub }}>Meet your command center</p>
+                <h2 className="mt-2 font-syne text-3xl font-bold text-white md:text-5xl">
+                  Your entire business.{' '}
+                  <span style={{ background: BRAND, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>At a glance.</span>
+                </h2>
+              </>
+            }
+          >
+            <div className="relative flex h-full w-full flex-col rounded-2xl border p-4 sm:p-5" style={{ borderColor: C.border, background: 'rgba(13,19,38,0.55)' }}>
+              <FloatCard className="right-5 top-16 hidden md:block" delay="0s" accent="#22C55E" icon={<DollarSign size={16} />} title="Invoice Paid" sub="$1,200 · Acme Studio" />
+              <FloatCard className="left-5 bottom-20 hidden md:block" delay="0.9s" accent="#5B7CFF" icon={<UserPlus size={16} />} title="New Client Added" sub="Northwind Co." />
+              <FloatCard className="right-8 bottom-40 hidden lg:block" delay="1.5s" accent="#00D4FF" icon={<CheckCircle2 size={16} />} title="Task Completed" sub="Send proposal" />
 
-          <div className="overflow-hidden rounded-2xl border p-2" style={{ borderColor: C.border, background: 'rgba(13,19,38,0.7)', backdropFilter: 'blur(12px)', boxShadow: '0 50px 140px -40px rgba(91,124,255,0.5)' }}>
-            <div className="rounded-xl border p-4 sm:p-5" style={{ borderColor: C.border, background: 'rgba(0,0,0,0.5)' }}>
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2"><Logo className="h-6 w-6" /><span className="text-sm font-semibold">Dashboard</span></div>
                 <div className="flex gap-1.5">{['#5B7CFF', '#8A5BFF', '#00D4FF'].map((c) => <span key={c} className="h-2.5 w-2.5 rounded-full" style={{ background: c, opacity: 0.7 }} />)}</div>
@@ -137,6 +149,17 @@ export default function LandingPage() {
                     {s.d && <p className="text-[11px] font-semibold" style={{ color: C.success }}>{s.d}</p>}
                   </div>
                 ))}
+              </div>
+              <div className="mt-3 hidden min-h-0 flex-1 flex-col rounded-xl border p-4 md:flex" style={{ borderColor: C.border, background: C.card }}>
+                <div className="mb-3 flex items-center justify-between">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'rgba(180,187,208,0.6)' }}>Revenue — last 12 weeks</p>
+                  <span className="text-[11px] font-semibold" style={{ color: C.success }}>+18%</span>
+                </div>
+                <div className="flex min-h-0 flex-1 items-end gap-1.5">
+                  {[38, 52, 44, 60, 55, 72, 64, 78, 70, 86, 92, 100].map((h, i) => (
+                    <div key={i} className="flex-1 rounded-t" style={{ height: `${h}%`, background: BRAND, opacity: 0.45 + i * 0.045 }} />
+                  ))}
+                </div>
               </div>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border p-3" style={{ borderColor: C.border, background: C.card }}>
@@ -153,8 +176,8 @@ export default function LandingPage() {
                 </div>
               </div>
             </div>
-          </div>
-        </motion.div>
+          </ContainerScroll>
+        </div>
       </section>
 
       {/* ════ TRUST TICKER ════ */}
@@ -219,6 +242,32 @@ export default function LandingPage() {
               </Reveal>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ════ GLOBAL REACH ════ */}
+      <section className="relative overflow-hidden px-5 py-24 lg:px-8">
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 blur-[140px]" style={{ background: 'radial-gradient(ellipse, rgba(91,124,255,0.5) 0%, rgba(0,212,255,0.3) 50%, transparent 72%)' }} />
+        <div className="relative mx-auto max-w-6xl">
+          <Reveal className="mx-auto mb-12 max-w-2xl text-center">
+            <h2 className="font-syne text-4xl font-bold lg:text-5xl">One platform. <span style={{ background: BRAND, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Businesses everywhere.</span></h2>
+            <p className="mt-4" style={{ color: C.sub }}>Freelancers, agencies and small businesses around the world run their entire day on Flowly.</p>
+          </Reveal>
+          <Reveal>
+            <div className="flex justify-center">
+              <RotatingEarth width={760} height={560} />
+            </div>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <div className="mx-auto mt-12 grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3">
+              {[['2,400+', 'Businesses on Flowly'], ['40+', 'Countries'], ['180k+', 'Tasks completed']].map(([v, l]) => (
+                <div key={l} className="rounded-2xl border p-6 text-center" style={{ borderColor: C.border, background: 'rgba(13,19,38,0.7)', backdropFilter: 'blur(12px)' }}>
+                  <p className="font-syne text-3xl font-bold tabular-nums" style={{ background: BRAND, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>{v}</p>
+                  <p className="mt-1 text-sm" style={{ color: C.sub }}>{l}</p>
+                </div>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </section>
 

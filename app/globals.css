@@ -45,6 +45,12 @@
   --color-warning: #F59E0B;
   --color-danger: #EF4444;
 
+  /* Extended accents — warm + fresh tones beyond blue/purple */
+  --color-mint: #2EE6A8;
+  --color-amber: #FFB454;
+  --color-coral: #FF5C8A;
+  --color-cyan: #00D4FF;
+
   /* Text */
   --text-primary: #FFFFFF;
   /* --text-secondary / --text-muted defined above */
@@ -182,6 +188,35 @@ h1, h2, h3, h4 { letter-spacing: -0.02em; }
   0%, 100% { transform: translateY(0px); }
   50%       { transform: translateY(-8px); }
 }
+/* Slow drifting glow orbs (hero backgrounds) */
+@keyframes aurora {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%      { transform: translate(4%, -3%) scale(1.08); }
+  66%      { transform: translate(-3%, 3%) scale(0.95); }
+}
+@keyframes aurora-alt {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(-5%, 4%) scale(1.12); }
+}
+/* Animated gradient text — pan the background across the glyphs */
+@keyframes gradient-pan {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+/* Bars growing up from the baseline (mini charts) */
+@keyframes grow-bar {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+.animate-aurora     { animation: aurora 14s ease-in-out infinite; }
+.animate-aurora-alt { animation: aurora-alt 18s ease-in-out infinite; }
+.animate-gradient-pan {
+  background-size: 200% 200%;
+  animation: gradient-pan 6s ease-in-out infinite;
+}
+.animate-grow-bar { transform-origin: bottom; animation: grow-bar 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes pulse-glow {
   0%, 100% { opacity: 0.5; }
   50%       { opacity: 1; }
@@ -205,6 +240,19 @@ h1, h2, h3, h4 { letter-spacing: -0.02em; }
 .delay-300 { animation-delay: 0.3s; opacity: 0; }
 .delay-400 { animation-delay: 0.4s; opacity: 0; }
 .delay-500 { animation-delay: 0.5s; opacity: 0; }
+
+/* Reduced motion — kill animations and make stagger-hidden content visible */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float, .animate-pulse-glow, .animate-slide-up, .animate-fade-in,
+  .animate-scale-in, .animate-slide-in-right, .animate-marquee,
+  .animate-aurora, .animate-aurora-alt, .animate-gradient-pan, .animate-grow-bar {
+    animation: none !important;
+  }
+  .delay-100, .delay-200, .delay-300, .delay-400, .delay-500 {
+    opacity: 1;
+    animation-delay: 0s;
+  }
+}
 
 /* Scrollbar */
 ::-webkit-scrollbar       { width: 4px; }

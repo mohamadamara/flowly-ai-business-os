@@ -43,6 +43,10 @@ const config: Config = {
         success: '#22C55E',
         warning: '#F59E0B',
         danger: '#EF4444',
+        mint: '#2EE6A8',
+        amber: '#FFB454',
+        coral: '#FF5C8A',
+        cyan: '#00D4FF',
       },
       textColor: {
         'txt-primary': '#FFFFFF',
