@@ -18,10 +18,11 @@ async function getAccessToken(): Promise<string> {
   return data.access_token
 }
 
+// Prices in NIS (₪). First-user discount: Pro ₪250 (originally ₪350), Team ₪400 (originally ₪550).
+// The amount actually charged is defined on the PayPal plan (planId), so keep it in sync there.
 export const PLANS = {
-  starter: { name: 'Starter', price: 19, planId: process.env.PAYPAL_PLAN_STARTER! },
-  pro:     { name: 'Pro',     price: 49, planId: process.env.PAYPAL_PLAN_PRO! },
-  team:    { name: 'Team',    price: 99, planId: process.env.PAYPAL_PLAN_TEAM! },
+  pro:  { name: 'Pro',  price: 250, planId: process.env.PAYPAL_PLAN_PRO! },
+  team: { name: 'Team', price: 400, planId: process.env.PAYPAL_PLAN_TEAM! },
 } as const
 
 export type PlanKey = keyof typeof PLANS

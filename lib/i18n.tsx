@@ -16,6 +16,9 @@ const dict: Record<Locale, Record<string, string>> = {
     'nav.tasks': 'Tasks',
     'nav.documents': 'Documents',
     'nav.invoices': 'Invoices',
+    'nav.revenue': 'Revenue',
+    'nav.finance': 'Finance',
+    'finance.overview': 'Overview',
     'nav.settings': 'Settings',
 
     'desc.dashboard': 'Your business at a glance',
@@ -24,6 +27,8 @@ const dict: Record<Locale, Record<string, string>> = {
     'desc.tasks': 'Stay on top of what needs doing',
     'desc.documents': 'Contracts, proposals & files',
     'desc.invoices': "Track what you're owed",
+    'desc.revenue': 'All money in and out',
+    'desc.finance': 'Invoices, money in & money out — all in one place',
     'desc.settings': 'Manage your workspace',
 
     'sidebar.currentPlan': 'Current plan',
@@ -38,6 +43,7 @@ const dict: Record<Locale, Record<string, string>> = {
     'new.task': 'New Task',
     'new.document': 'Upload Document',
     'new.invoice': 'New Invoice',
+    'new.expense': 'Add Expense',
 
     'common.cancel': 'Cancel',
     'common.all': 'All',
@@ -113,6 +119,7 @@ const dict: Record<Locale, Record<string, string>> = {
     'activity.task_completed': 'Task completed',
     'activity.invoice_paid': 'Invoice paid',
     'activity.document_uploaded': 'Document uploaded',
+    'activity.expense_added': 'Expense added',
   },
   ar: {
     'brand.subtitle': 'نظام تشغيل الأعمال',
@@ -123,6 +130,9 @@ const dict: Record<Locale, Record<string, string>> = {
     'nav.tasks': 'المهام',
     'nav.documents': 'المستندات',
     'nav.invoices': 'الفواتير',
+    'nav.revenue': 'الإيرادات',
+    'nav.finance': 'المالية',
+    'finance.overview': 'نظرة عامة',
     'nav.settings': 'الإعدادات',
 
     'desc.dashboard': 'نظرة عامة على عملك',
@@ -131,6 +141,8 @@ const dict: Record<Locale, Record<string, string>> = {
     'desc.tasks': 'ابقَ على اطّلاع بما يجب إنجازه',
     'desc.documents': 'العقود والعروض والملفات',
     'desc.invoices': 'تابع مستحقاتك',
+    'desc.revenue': 'كل الأموال الداخلة والخارجة',
+    'desc.finance': 'الفواتير والأموال الداخلة والخارجة في مكان واحد',
     'desc.settings': 'إدارة مساحة العمل',
 
     'sidebar.currentPlan': 'الباقة الحالية',
@@ -145,6 +157,7 @@ const dict: Record<Locale, Record<string, string>> = {
     'new.task': 'مهمة جديدة',
     'new.document': 'رفع مستند',
     'new.invoice': 'فاتورة جديدة',
+    'new.expense': 'إضافة مصروف',
 
     'common.cancel': 'إلغاء',
     'common.all': 'الكل',
@@ -220,6 +233,7 @@ const dict: Record<Locale, Record<string, string>> = {
     'activity.task_completed': 'اكتملت مهمة',
     'activity.invoice_paid': 'تم دفع فاتورة',
     'activity.document_uploaded': 'تم رفع مستند',
+    'activity.expense_added': 'تمت إضافة مصروف',
   },
 }
 

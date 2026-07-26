@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     const { plan } = await req.json() as { plan: PlanKey }
-    if (!['starter','pro','team'].includes(plan))
+    if (!['pro','team'].includes(plan))
       return NextResponse.json({ error: 'Invalid plan' }, { status: 400 })
     const { id, approveUrl } = await createSubscription(plan)
     return NextResponse.json({ approveUrl, subscriptionId: id })

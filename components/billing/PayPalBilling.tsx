@@ -5,16 +5,12 @@ import { Check, Zap, CreditCard } from 'lucide-react'
 
 const plans = [
   {
-    key: 'starter', name: 'Starter', price: 19, desc: 'Perfect for solo operators',
-    features: ['AI inbox replies','Booking calendar','Basic invoicing','Up to 50 customers/mo','WhatsApp + SMS'],
+    key: 'pro', name: 'Pro', price: 250, original: 350, desc: 'For growing businesses', highlighted: true,
+    features: ['Unlimited clients','Unlimited projects & tasks','Document storage','Invoice tracking','Revenue dashboard','Activity timeline'],
   },
   {
-    key: 'pro', name: 'Pro', price: 49, desc: 'For growing businesses', highlighted: true,
-    features: ['Everything in Starter','Unlimited customers','Auto payment follow-up','Growth tools','Full analytics','AI summary'],
-  },
-  {
-    key: 'team', name: 'Team', price: 99, desc: 'For shops with staff',
-    features: ['Everything in Pro','Up to 5 team members','Shared calendar','Team performance','Priority support'],
+    key: 'team', name: 'Team', price: 400, original: 550, desc: 'For teams & agencies',
+    features: ['Everything in Pro','Team workspaces','Roles & permissions','Advanced reporting','Priority support'],
   },
 ]
 
@@ -57,7 +53,7 @@ export default function PayPalBilling({ currentPlan }: { currentPlan: string }) 
         <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">{error}</div>
       )}
 
-      <div className="grid md:grid-cols-3 gap-4 mb-6">
+      <div className="grid md:grid-cols-2 gap-4 mb-6">
         {plans.map((plan) => {
           const isCurrent = currentPlan === plan.key
           return (
@@ -69,10 +65,14 @@ export default function PayPalBilling({ currentPlan }: { currentPlan: string }) 
               }}>
               <h3 className="font-semibold text-white mb-1">{plan.name}</h3>
               <p className="text-white/40 text-xs mb-4">{plan.desc}</p>
-              <div className="mb-4">
-                <span className="text-3xl font-bold text-white">${plan.price}</span>
+              <div className="mb-1 flex items-end gap-2">
+                <span className="text-3xl font-bold text-white">₪{plan.price}</span>
                 <span className="text-white/40 text-sm">/mo</span>
+                <span className="text-white/30 text-base line-through">₪{plan.original}</span>
               </div>
+              <p className="mb-4 inline-block rounded-full bg-green-500/10 px-2 py-0.5 text-[11px] font-semibold text-green-400">
+                First-user discount · original price ₪{plan.original}/mo
+              </p>
               <ul className="space-y-2 mb-5">
                 {plan.features.map((f, i) => (
                   <li key={i} className="flex items-center gap-2 text-xs text-white/60">

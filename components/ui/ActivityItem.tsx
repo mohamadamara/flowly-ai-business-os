@@ -7,6 +7,7 @@ import {
   Receipt,
   Upload,
   Circle,
+  ArrowDownCircle,
   type LucideIcon,
 } from 'lucide-react'
 import { useT } from '@/lib/i18n'
@@ -19,6 +20,7 @@ export type ActivityType =
   | 'task_completed'
   | 'invoice_paid'
   | 'document_uploaded'
+  | 'expense_added'
 
 type ActivityConfig = { icon: LucideIcon; color: string; verb: string }
 
@@ -28,6 +30,7 @@ export const ACTIVITY_CONFIG: Record<ActivityType, ActivityConfig> = {
   task_completed: { icon: CheckCircle2, color: '#22C55E', verb: 'Task completed' },
   invoice_paid: { icon: Receipt, color: '#22C55E', verb: 'Invoice paid' },
   document_uploaded: { icon: Upload, color: '#F59E0B', verb: 'Document uploaded' },
+  expense_added: { icon: ArrowDownCircle, color: '#FF5C8A', verb: 'Expense added' },
 }
 
 interface ActivityItemProps {

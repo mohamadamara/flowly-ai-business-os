@@ -29,10 +29,14 @@ export default function Toast({ message, type, onClose }: ToastProps) {
   const Icon = icons[type]
 
   return (
-    <div className={`fixed bottom-4 right-4 z-toast flex items-center gap-3 bg-surface border ${styles[type]} rounded-xl px-5 py-3 shadow-elevated animate-slide-up`}>
+    <div
+      role="status"
+      aria-live="polite"
+      className={`fixed bottom-4 right-4 z-toast flex items-center gap-3 bg-surface border ${styles[type]} rounded-xl px-5 py-3 shadow-elevated animate-slide-up`}
+    >
       <Icon size={16} />
       <span className="text-white text-sm">{message}</span>
-      <button onClick={onClose} className="text-white/30 hover:text-white ml-2">
+      <button onClick={onClose} aria-label="Dismiss notification" className="-m-2 ml-0 rounded-lg p-2 text-white/30 transition-colors hover:text-white">
         <X size={14} />
       </button>
     </div>

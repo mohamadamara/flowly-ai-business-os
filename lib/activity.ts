@@ -15,8 +15,9 @@ export type ActivityType =
   | 'task_completed'
   | 'invoice_paid'
   | 'document_uploaded'
+  | 'expense_added'
 
-export type ActivityEntity = 'client' | 'project' | 'task' | 'invoice' | 'document'
+export type ActivityEntity = 'client' | 'project' | 'task' | 'invoice' | 'document' | 'expense'
 
 export interface ActivityEvent {
   id: string

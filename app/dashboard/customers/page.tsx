@@ -229,19 +229,31 @@ export default function ClientsPage() {
           <div className="w-full max-w-md rounded-card border border-line bg-surface p-6 animate-scale-in">
             <h2 className="font-syne text-lg font-bold text-white">Add Client</h2>
             <div className="mt-4 space-y-3">
-              <input placeholder="Name" value={addForm.name} onChange={(e) => setAddForm((p) => ({ ...p, name: e.target.value }))}
-                className="w-full rounded-control border border-line bg-surface-hover px-4 py-3 text-sm text-white outline-none focus:border-primary/50" />
-              <input placeholder="Phone" value={addForm.phone} onChange={(e) => setAddForm((p) => ({ ...p, phone: e.target.value }))}
-                className="w-full rounded-control border border-line bg-surface-hover px-4 py-3 text-sm text-white outline-none focus:border-primary/50" />
-              <input placeholder="Email" value={addForm.email} onChange={(e) => setAddForm((p) => ({ ...p, email: e.target.value }))}
-                className="w-full rounded-control border border-line bg-surface-hover px-4 py-3 text-sm text-white outline-none focus:border-primary/50" />
-              <select value={addForm.tag} onChange={(e) => setAddForm((p) => ({ ...p, tag: e.target.value as CustomerTag }))}
-                className="w-full rounded-control border border-line bg-surface-hover px-4 py-3 text-sm text-white outline-none focus:border-primary/50">
-                <option value="new">New</option>
-                <option value="regular">Regular</option>
-                <option value="vip">VIP</option>
-                <option value="lapsed">Lapsed</option>
-              </select>
+              <div className="space-y-1.5">
+                <label htmlFor="client-name" className="block text-xs text-white/50">Name <span className="text-danger">*</span></label>
+                <input id="client-name" placeholder="e.g. Jane Cooper" value={addForm.name} onChange={(e) => setAddForm((p) => ({ ...p, name: e.target.value }))}
+                  className="w-full rounded-control border border-line bg-surface-hover px-4 py-3 text-sm text-white outline-none focus:border-primary/50" />
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="client-phone" className="block text-xs text-white/50">Phone</label>
+                <input id="client-phone" type="tel" placeholder="e.g. 050-123-4567" value={addForm.phone} onChange={(e) => setAddForm((p) => ({ ...p, phone: e.target.value }))}
+                  className="w-full rounded-control border border-line bg-surface-hover px-4 py-3 text-sm text-white outline-none focus:border-primary/50" />
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="client-email" className="block text-xs text-white/50">Email</label>
+                <input id="client-email" type="email" placeholder="e.g. jane@acme.co" value={addForm.email} onChange={(e) => setAddForm((p) => ({ ...p, email: e.target.value }))}
+                  className="w-full rounded-control border border-line bg-surface-hover px-4 py-3 text-sm text-white outline-none focus:border-primary/50" />
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="client-tag" className="block text-xs text-white/50">Tag</label>
+                <select id="client-tag" value={addForm.tag} onChange={(e) => setAddForm((p) => ({ ...p, tag: e.target.value as CustomerTag }))}
+                  className="w-full rounded-control border border-line bg-surface-hover px-4 py-3 text-sm text-white outline-none focus:border-primary/50">
+                  <option value="new">New</option>
+                  <option value="regular">Regular</option>
+                  <option value="vip">VIP</option>
+                  <option value="lapsed">Lapsed</option>
+                </select>
+              </div>
             </div>
             <div className="mt-5 flex gap-2">
               <Button variant="secondary" fullWidth onClick={() => setShowAddModal(false)}>Cancel</Button>

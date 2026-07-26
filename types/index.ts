@@ -181,6 +181,20 @@ export interface Message {
 }
 
 // ─────────────────────────────────────────────
+export type ExpenseCategory = 'rent' | 'supplies' | 'software' | 'marketing' | 'salary' | 'other'
+
+export interface Expense {
+  id: string
+  business_id: string
+  name: string
+  category: ExpenseCategory
+  amount: number
+  spent_at: string
+  notes: string | null
+  created_at: string
+}
+
+// ─────────────────────────────────────────────
 // Dashboard stats
 // ─────────────────────────────────────────────
 export interface DashboardStats {

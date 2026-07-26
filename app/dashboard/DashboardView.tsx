@@ -7,6 +7,8 @@ import StatCard from '@/components/ui/StatCard'
 import EmptyState from '@/components/ui/EmptyState'
 import Badge from '@/components/ui/Badge'
 import ActivityItem, { type ActivityType } from '@/components/ui/ActivityItem'
+import MoneyFlowChart, { type MonthPoint } from '@/components/charts/MoneyFlowChart'
+import { hasMoneyFlow } from '@/lib/moneyFlow'
 import { useT } from '@/lib/i18n'
 
 export type PriorityTask = {
@@ -28,6 +30,7 @@ interface DashboardViewProps {
   tasksDueToday: number
   priorities: PriorityTask[]
   events: EventRow[]
+  moneyFlow: MonthPoint[]
 }
 
 function priorityVariant(p: 'low' | 'medium' | 'high') {
@@ -42,7 +45,7 @@ function priorityDot(p: 'low' | 'medium' | 'high') {
 }
 
 export default function DashboardView({
-  businessName, revenueMonth, revenueDelta, activeClients, openProjects, inProgressProjects, tasksDueToday, priorities, events,
+  businessName, revenueMonth, revenueDelta, activeClients, openProjects, inProgressProjects, tasksDueToday, priorities, events, moneyFlow,
 }: DashboardViewProps) {
   const { t, locale } = useT()
   const intlLocale = locale === 'ar' ? 'ar' : 'en-US'
@@ -132,6 +135,13 @@ export default function DashboardView({
           <StatCard label={t('dash.kpi.tasksDue')} value={tasksDueToday} icon={<ListChecks size={15} />} accent="#FFB454" />
         </div>
       </div>
+
+      {/* Money flow — last 6 months */}
+      {hasMoneyFlow(moneyFlow) && (
+        <div className="animate-slide-up delay-300">
+          <MoneyFlowChart data={moneyFlow} />
+        </div>
+      )}
 
       {/* Activity + Priorities */}
       <div className="animate-slide-up delay-300 grid grid-cols-1 gap-5 lg:grid-cols-2">

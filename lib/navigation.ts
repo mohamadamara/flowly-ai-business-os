@@ -4,13 +4,14 @@ import {
   FolderKanban,
   CheckSquare,
   FileText,
-  Receipt,
+  Wallet,
   Settings,
   UserPlus,
   FolderPlus,
   ListPlus,
   Upload,
   FilePlus2,
+  MinusCircle,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -30,7 +31,7 @@ export const NAV_ITEMS: NavItem[] = [
   { labelKey: 'nav.projects', href: '/dashboard/projects', icon: FolderKanban },
   { labelKey: 'nav.tasks', href: '/dashboard/tasks', icon: CheckSquare },
   { labelKey: 'nav.documents', href: '/dashboard/documents', icon: FileText },
-  { labelKey: 'nav.invoices', href: '/dashboard/invoices', icon: Receipt },
+  { labelKey: 'nav.finance', href: '/dashboard/finance', icon: Wallet },
   { labelKey: 'nav.settings', href: '/dashboard/settings', icon: Settings },
 ]
 
@@ -46,7 +47,8 @@ export const NEW_MENU_ITEMS: NewMenuItem[] = [
   { labelKey: 'new.project', href: '/dashboard/projects', icon: FolderPlus },
   { labelKey: 'new.task', href: '/dashboard/tasks', icon: ListPlus },
   { labelKey: 'new.document', href: '/dashboard/documents', icon: Upload },
-  { labelKey: 'new.invoice', href: '/dashboard/invoices', icon: FilePlus2 },
+  { labelKey: 'new.invoice', href: '/dashboard/finance?tab=invoices', icon: FilePlus2 },
+  { labelKey: 'new.expense', href: '/dashboard/finance', icon: MinusCircle },
 ]
 
 // ── Per-route translation keys for the global top bar ──
@@ -58,7 +60,7 @@ const ROUTE_KEYS: Record<string, RouteKeys> = {
   '/dashboard/projects': { titleKey: 'nav.projects', descKey: 'desc.projects' },
   '/dashboard/tasks': { titleKey: 'nav.tasks', descKey: 'desc.tasks' },
   '/dashboard/documents': { titleKey: 'nav.documents', descKey: 'desc.documents' },
-  '/dashboard/invoices': { titleKey: 'nav.invoices', descKey: 'desc.invoices' },
+  '/dashboard/finance': { titleKey: 'nav.finance', descKey: 'desc.finance' },
   '/dashboard/settings': { titleKey: 'nav.settings', descKey: 'desc.settings' },
 }
 

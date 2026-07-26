@@ -33,15 +33,14 @@ const steps = [
   { n: '03', title: 'Run everything in one place', desc: 'Manage tasks, documents, invoices, and your whole business.' },
 ]
 const pricing = [
-  { name: 'Starter', price: '$0', period: '/mo', desc: 'For solo operators getting started', features: ['Up to 25 clients', 'Projects & tasks', 'Document storage', 'Invoice tracking'], highlighted: false, cta: 'Start Free' },
-  { name: 'Pro', price: '$29', period: '/mo', desc: 'For growing businesses', features: ['Unlimited clients', 'Unlimited projects & tasks', 'Revenue dashboard', 'Activity timeline', 'Priority support'], highlighted: true, cta: 'Start Free Trial' },
-  { name: 'Business', price: '$79', period: '/mo', desc: 'For teams & agencies', features: ['Everything in Pro', 'Team workspaces', 'Roles & permissions', 'Advanced reporting', 'Dedicated support'], highlighted: false, cta: 'Get Started' },
+  { name: 'Pro', price: '₪250', original: '₪350', period: '/mo', desc: 'For growing businesses', features: ['Unlimited clients', 'Unlimited projects & tasks', 'Document storage', 'Invoice tracking', 'Revenue dashboard', 'Activity timeline'], highlighted: true, cta: 'Get Started' },
+  { name: 'Team', price: '₪400', original: '₪550', period: '/mo', desc: 'For teams & agencies', features: ['Everything in Pro', 'Team workspaces', 'Roles & permissions', 'Advanced reporting', 'Priority support'], highlighted: false, cta: 'Get Started' },
 ]
 const faqs = [
   { q: 'How does Flowly work?', a: 'Flowly brings your clients, projects, tasks, documents, and invoices into one workspace, so you can run your whole business without switching between tools.' },
   { q: 'Can I manage multiple clients?', a: 'Yes. Add unlimited clients (on Pro and above), each with their own profile, projects, documents, and invoices.' },
   { q: 'How are documents stored?', a: 'Files are stored securely in private, per-business storage — only your workspace can access them, with upload, search, and tagging built in.' },
-  { q: 'Can my team collaborate?', a: 'On Business plans you can invite team members into shared workspaces with roles and permissions.' },
+  { q: 'Can my team collaborate?', a: 'On the Team plan you can invite team members into shared workspaces with roles and permissions.' },
   { q: 'How secure is my data?', a: 'Every record is isolated per business with row-level security, so your data is never visible to anyone outside your workspace.' },
 ]
 const tickerItems = ['Agencies', 'Consultants', 'Freelancers', 'Startups', 'Studios', 'Real Estate', 'Construction', 'Healthcare', 'Education', 'Retail']
@@ -313,9 +312,9 @@ export default function LandingPage() {
         <div className="mx-auto max-w-5xl">
           <Reveal className="mb-16 text-center">
             <h2 className="font-syne text-4xl font-bold lg:text-5xl">Simple, scalable pricing.</h2>
-            <p className="mt-4" style={{ color: C.sub }}>One workspace replaces a whole stack of tools. Start free.</p>
+            <p className="mt-4" style={{ color: C.sub }}>One workspace replaces a whole stack of tools. Special launch discount for our first users.</p>
           </Reveal>
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="mx-auto grid max-w-3xl gap-5 md:grid-cols-2">
             {pricing.map((p, i) => (
               <Reveal key={p.name} delay={i * 0.08}>
                 <motion.div whileHover={{ y: -6 }} transition={{ duration: 0.3, ease: EASE }} className="relative h-full rounded-2xl border p-6"
@@ -323,7 +322,12 @@ export default function LandingPage() {
                   {p.highlighted && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-[11px] font-semibold text-[#fff]" style={{ background: BRAND }}>Most Popular</span>}
                   <h3 className="font-syne text-lg font-semibold">{p.name}</h3>
                   <p className="mt-1 text-xs" style={{ color: C.sub }}>{p.desc}</p>
-                  <div className="mt-4 flex items-end gap-1"><span className="font-syne text-4xl font-bold">{p.price}</span><span className="mb-1 text-sm" style={{ color: C.sub }}>{p.period}</span></div>
+                  <div className="mt-4 flex items-end gap-2">
+                    <span className="font-syne text-4xl font-bold">{p.price}</span>
+                    <span className="mb-1 text-sm" style={{ color: C.sub }}>{p.period}</span>
+                    <span className="mb-1 text-lg line-through opacity-50" style={{ color: C.sub }}>{p.original}</span>
+                  </div>
+                  <p className="mt-2 inline-block rounded-full px-2.5 py-1 text-[11px] font-semibold" style={{ background: 'rgba(34,197,94,0.12)', color: C.success }}>First-user discount · original price {p.original}/mo</p>
                   <ul className="mt-5 space-y-2.5">
                     {p.features.map((f) => <li key={f} className="flex items-start gap-2 text-sm" style={{ color: C.sub }}><Check size={15} className="mt-0.5 flex-shrink-0" style={{ color: C.accent }} />{f}</li>)}
                   </ul>
@@ -366,7 +370,7 @@ export default function LandingPage() {
             <p className="mx-auto mt-4 max-w-md" style={{ color: C.sub }}>Stop switching between five different tools. Run your business from one intelligent platform.</p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <motion.div whileHover={{ scale: 1.035 }} whileTap={{ scale: 0.97 }} transition={{ duration: 0.25, ease: EASE }}>
-                <Link href="/signup" className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-base font-semibold text-[#fff] sm:w-auto" style={{ background: BRAND, boxShadow: '0 12px 48px -12px rgba(91,124,255,0.7)' }}>Start Free <ArrowRight size={16} /></Link>
+                <Link href="/signup" className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-base font-semibold text-[#fff] sm:w-auto" style={{ background: BRAND, boxShadow: '0 12px 48px -12px rgba(91,124,255,0.7)' }}>Get Started <ArrowRight size={16} /></Link>
               </motion.div>
               <motion.div whileHover={{ scale: 1.035 }} whileTap={{ scale: 0.97 }} transition={{ duration: 0.25, ease: EASE }}>
                 <Link href="/login" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border px-7 py-3.5 text-base font-medium sm:w-auto" style={{ borderColor: C.border, color: '#fff', background: 'rgba(255,255,255,0.03)' }}>Sign in</Link>

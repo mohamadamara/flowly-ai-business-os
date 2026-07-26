@@ -14,11 +14,10 @@ export async function POST(req: NextRequest) {
       const subscriptionId = resource.id
       const subscription = await getSubscription(subscriptionId)
       const planMap: Record<string, string> = {
-        [process.env.PAYPAL_PLAN_STARTER!]: 'starter',
         [process.env.PAYPAL_PLAN_PRO!]: 'pro',
         [process.env.PAYPAL_PLAN_TEAM!]: 'team',
       }
-      const plan = planMap[subscription.plan_id] || 'starter'
+      const plan = planMap[subscription.plan_id] || 'pro'
       await supabase
         .from('businesses')
         .update({ plan, paypal_subscription_id: subscriptionId })

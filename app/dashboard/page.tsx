@@ -3,6 +3,7 @@ import { Activity } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import EmptyState from '@/components/ui/EmptyState'
 import DashboardView, { type EventRow, type PriorityTask } from './DashboardView'
+import { buildMonthPoints } from '@/lib/moneyFlow'
 import type { Business } from '@/types'
 
 type OpenTask = {
@@ -54,13 +55,17 @@ export default async function DashboardHomePage() {
   const endToday = new Date()
   endToday.setHours(23, 59, 59, 999)
 
-  const [paidThisRes, paidLastRes, clientsRes, projectsRes, tasksRes, activityRes] = await Promise.all([
+  const sixMonthsAgo = new Date(new Date().getFullYear(), new Date().getMonth() - 5, 1)
+
+  const [paidThisRes, paidLastRes, clientsRes, projectsRes, tasksRes, activityRes, paidAllRes, expensesRes] = await Promise.all([
     supabase.from('invoices').select('amount').eq('business_id', business.id).eq('status', 'paid').gte('created_at', currentMonthStart.toISOString()),
     supabase.from('invoices').select('amount').eq('business_id', business.id).eq('status', 'paid').gte('created_at', lastMonthStart.toISOString()).lt('created_at', currentMonthStart.toISOString()),
     supabase.from('customers').select('id', { count: 'exact', head: true }).eq('business_id', business.id),
     supabase.from('projects').select('status').eq('business_id', business.id),
     supabase.from('tasks').select('id, title, priority, due_date, status, project:projects(name)').eq('business_id', business.id).neq('status', 'done').order('due_date', { ascending: true, nullsFirst: false }),
     supabase.from('activity_events').select('id, type, title, meta, created_at').eq('business_id', business.id).order('created_at', { ascending: false }).limit(8),
+    supabase.from('invoices').select('amount, paid_at, created_at').eq('business_id', business.id).eq('status', 'paid').gte('created_at', sixMonthsAgo.toISOString()),
+    supabase.from('expenses').select('amount, spent_at, created_at').eq('business_id', business.id).gte('spent_at', sixMonthsAgo.toISOString()),
   ])
 
   const revenueMonth = (paidThisRes.data || []).reduce((s, r) => s + (Number(r.amount) || 0), 0)
@@ -82,8 +87,11 @@ export default async function DashboardHomePage() {
 
   const events = (activityRes.data || []) as EventRow[]
 
+  const moneyFlow = buildMonthPoints(paidAllRes.data || [], expensesRes.data || [])
+
   return (
     <DashboardView
+      moneyFlow={moneyFlow}
       businessName={business.name}
       revenueMonth={revenueMonth}
       revenueDelta={revenueDelta}
