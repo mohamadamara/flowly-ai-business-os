@@ -210,6 +210,7 @@ h1, h2, h3, h4 { letter-spacing: -0.02em; }
 .font-syne { font-family: 'Syne', sans-serif !important; }
 .font-inter { font-family: 'Inter', sans-serif !important; }
 .font-dm   { font-family: 'Inter', sans-serif !important; }
+.font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace !important; }
 
 /* Flowly gradient */
 .gradient-text {
@@ -241,6 +242,13 @@ h1, h2, h3, h4 { letter-spacing: -0.02em; }
   0%, 100% { transform: translateY(0px); }
   50%       { transform: translateY(-8px); }
 }
+/* Drifting glow blobs (landing background — matches uploaded design) */
+@keyframes fl-drift1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(70px,50px) scale(1.12); } }
+@keyframes fl-drift2 { 0%,100% { transform: translate(0,0) scale(1.08); } 50% { transform: translate(-80px,70px) scale(.94); } }
+@keyframes fl-drift3 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(50px,-60px) scale(1.1); } }
+.animate-fl-drift1 { animation: fl-drift1 26s ease-in-out infinite; }
+.animate-fl-drift2 { animation: fl-drift2 34s ease-in-out infinite; }
+.animate-fl-drift3 { animation: fl-drift3 30s ease-in-out infinite; }
 /* Slow drifting glow orbs (hero backgrounds) */
 @keyframes aurora {
   0%, 100% { transform: translate(0, 0) scale(1); }
@@ -298,7 +306,8 @@ h1, h2, h3, h4 { letter-spacing: -0.02em; }
 @media (prefers-reduced-motion: reduce) {
   .animate-float, .animate-pulse-glow, .animate-slide-up, .animate-fade-in,
   .animate-scale-in, .animate-slide-in-right, .animate-marquee,
-  .animate-aurora, .animate-aurora-alt, .animate-gradient-pan, .animate-grow-bar {
+  .animate-aurora, .animate-aurora-alt, .animate-gradient-pan, .animate-grow-bar,
+  .animate-fl-drift1, .animate-fl-drift2, .animate-fl-drift3 {
     animation: none !important;
   }
   .delay-100, .delay-200, .delay-300, .delay-400, .delay-500 {
