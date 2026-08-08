@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Loader2, Megaphone, Send, Star, TrendingUp, Users } from 'lucide-react'
-import type { Booking, Business, Customer } from '@/types'
+import { useBusiness } from '@/lib/business-context'
+import type { Booking, Customer } from '@/types'
 
 type BookingWithCustomer = Booking & {
   customer?: Customer | Customer[] | null
@@ -11,8 +12,8 @@ type BookingWithCustomer = Booking & {
 
 export default function GrowthPage() {
   const supabase = createClient()
+  const { business } = useBusiness()
 
-  const [business, setBusiness] = useState<Business | null>(null)
   const [customers, setCustomers] = useState<Customer[]>([])
   const [lapsedCustomers, setLapsedCustomers] = useState<Customer[]>([])
   const [reviewBookings, setReviewBookings] = useState<BookingWithCustomer[]>([])
@@ -34,28 +35,6 @@ export default function GrowthPage() {
     async function fetchAll() {
       setLoading(true)
       try {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser()
-
-        if (!user) {
-          setLoading(false)
-          return
-        }
-
-        const { data: businessData } = await supabase
-          .from('businesses')
-          .select('*')
-          .eq('owner_id', user.id)
-          .single<Business>()
-
-        if (!businessData) {
-          setLoading(false)
-          return
-        }
-
-        setBusiness(businessData)
-
         const thirtyDaysAgo = new Date()
         thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
 
@@ -63,17 +42,17 @@ export default function GrowthPage() {
         fourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 14)
 
         const [{ data: allCustomers }, { data: lapsed }, { data: completedBookings }] = await Promise.all([
-          supabase.from('customers').select('*').eq('business_id', businessData.id).order('name', { ascending: true }),
+          supabase.from('customers').select('*').eq('business_id', business.id).order('name', { ascending: true }),
           supabase
             .from('customers')
             .select('*')
-            .eq('business_id', businessData.id)
+            .eq('business_id', business.id)
             .lt('last_visit', thirtyDaysAgo.toISOString())
             .order('last_visit', { ascending: true }),
           supabase
             .from('bookings')
             .select('*, customer:customers(*)')
-            .eq('business_id', businessData.id)
+            .eq('business_id', business.id)
             .eq('status', 'completed')
             .gte('scheduled_at', fourteenDaysAgo.toISOString())
             .order('scheduled_at', { ascending: false }),
@@ -92,7 +71,7 @@ export default function GrowthPage() {
     }
 
     fetchAll()
-  }, [supabase])
+  }, [supabase, business.id])
 
   const selectedCount = useMemo(
     () => Object.values(selectedPromoCustomers).filter(Boolean).length,

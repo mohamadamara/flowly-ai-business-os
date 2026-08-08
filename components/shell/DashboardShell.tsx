@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import Sidebar from './Sidebar'
 import TopBar from './TopBar'
 import { LocaleProvider } from '@/lib/i18n'
+import { BusinessProvider } from '@/lib/business-context'
 import type { Business } from '@/types'
 
 interface DashboardShellProps {
@@ -19,6 +20,7 @@ export default function DashboardShell({ business, userEmail, children }: Dashbo
 
   return (
     <LocaleProvider>
+      <BusinessProvider business={business} userEmail={userEmail}>
       <div className="min-h-screen bg-bg text-white">
         {/* Desktop sidebar (fixed) */}
         <aside className="fixed inset-y-0 left-0 z-sidebar hidden lg:block rtl:left-auto rtl:right-0">
@@ -50,6 +52,7 @@ export default function DashboardShell({ business, userEmail, children }: Dashbo
           <main className="mx-auto w-full max-w-[1600px] px-5 py-6 lg:px-8 lg:py-8">{children}</main>
         </div>
       </div>
+      </BusinessProvider>
     </LocaleProvider>
   )
 }

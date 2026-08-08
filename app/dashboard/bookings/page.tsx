@@ -1,10 +1,10 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { redirect } from 'next/navigation'
 import { Plus, Search, Calendar, Clock, Check, X, ChevronLeft, ChevronRight, MoreVertical, AlertCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import type { Booking, BookingStatus, Customer, Service, Business } from '@/types'
+import { useBusiness } from '@/lib/business-context'
+import type { Booking, BookingStatus, Customer, Service } from '@/types'
 
 type FilterTab = 'upcoming' | 'completed' | 'cancelled'
 
@@ -22,10 +22,10 @@ function statusBadgeClass(status: BookingStatus) {
 
 export default function BookingsPage() {
   const supabase = createClient()
+  const { business } = useBusiness()
   const [bookings, setBookings] = useState<Booking[]>([])
   const [customers, setCustomers] = useState<Customer[]>([])
   const [services, setServices] = useState<Service[]>([])
-  const [business, setBusiness] = useState<Business | null>(null)
   const [filter, setFilter] = useState<FilterTab>('upcoming')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
@@ -58,35 +58,21 @@ export default function BookingsPage() {
   // Fetch initial data
   useEffect(() => {
     async function fetchData() {
-      const { data: authData } = await supabase.auth.getUser()
-      if (!authData.user) {
-        redirect('/login')
-        return
-      }
-
-      const { data: businessData } = await supabase
-        .from('businesses')
-        .select('*')
-        .eq('owner_id', authData.user.id)
-        .single<Business>()
-
-      setBusiness(businessData)
-
       const [{ data: bookingsData }, { data: customersData }, { data: servicesData }] = await Promise.all([
         supabase
           .from('bookings')
           .select('*, customer:customers(*), service:services(*)')
-          .eq('business_id', businessData?.id)
+          .eq('business_id', business.id)
           .order('scheduled_at', { ascending: true }),
         supabase
           .from('customers')
           .select('*')
-          .eq('business_id', businessData?.id)
+          .eq('business_id', business.id)
           .order('name', { ascending: true }),
         supabase
           .from('services')
           .select('*')
-          .eq('business_id', businessData?.id)
+          .eq('business_id', business.id)
           .order('name', { ascending: true }),
       ])
 
@@ -97,7 +83,7 @@ export default function BookingsPage() {
     }
 
     fetchData()
-  }, [supabase])
+  }, [supabase, business.id])
 
   const filteredBookings = bookings.filter((b) => {
     // Filter by status

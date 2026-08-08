@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { FolderKanban, Plus, Calendar } from 'lucide-react'
-import type { Business, Customer, Project, ProjectPriority, ProjectStatus } from '@/types'
+import type { Customer, Project, ProjectPriority, ProjectStatus } from '@/types'
 import { logActivity } from '@/lib/activity'
+import { useBusiness } from '@/lib/business-context'
 import { useT } from '@/lib/i18n'
 import PageHeader from '@/components/ui/PageHeader'
 import SearchBar from '@/components/ui/SearchBar'
@@ -34,7 +35,7 @@ export default function ProjectsPage() {
   const supabase = createClient()
   const { t } = useT()
 
-  const [business, setBusiness] = useState<Business | null>(null)
+  const { business } = useBusiness()
   const [projects, setProjects] = useState<ProjectWithCustomer[]>([])
   const [customers, setCustomers] = useState<Customer[]>([])
   const [loading, setLoading] = useState(true)
@@ -51,23 +52,16 @@ export default function ProjectsPage() {
   useEffect(() => {
     async function fetchData() {
       setLoading(true)
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) { setLoading(false); return }
-      const { data: businessData } = await supabase
-        .from('businesses').select('*').eq('owner_id', user.id).single<Business>()
-      if (!businessData) { setLoading(false); return }
-      setBusiness(businessData)
-
       const [{ data: projectRows }, { data: customerRows }] = await Promise.all([
-        supabase.from('projects').select('*, customer:customers(*)').eq('business_id', businessData.id).order('created_at', { ascending: false }),
-        supabase.from('customers').select('*').eq('business_id', businessData.id).order('name', { ascending: true }),
+        supabase.from('projects').select('*, customer:customers(*)').eq('business_id', business.id).order('created_at', { ascending: false }),
+        supabase.from('customers').select('*').eq('business_id', business.id).order('name', { ascending: true }),
       ])
       setProjects((projectRows || []) as ProjectWithCustomer[])
       setCustomers((customerRows || []) as Customer[])
       setLoading(false)
     }
     fetchData()
-  }, [supabase])
+  }, [supabase, business.id])
 
   const visible = useMemo(() => {
     if (!search.trim()) return projects

@@ -5,8 +5,9 @@ import { createClient } from '@/lib/supabase/client'
 import {
   Users, Plus, Phone, Mail, X, FolderKanban, Receipt, FileText, Calendar,
 } from 'lucide-react'
-import type { Business, Customer, CustomerTag, Invoice, Project, DocumentFile } from '@/types'
+import type { Customer, CustomerTag, Invoice, Project, DocumentFile } from '@/types'
 import { logActivity } from '@/lib/activity'
+import { useBusiness } from '@/lib/business-context'
 import { useT } from '@/lib/i18n'
 import PageHeader from '@/components/ui/PageHeader'
 import SearchBar from '@/components/ui/SearchBar'
@@ -38,8 +39,8 @@ function tagVariant(tag: CustomerTag) {
 export default function ClientsPage() {
   const supabase = createClient()
   const { t } = useT()
+  const { business } = useBusiness()
 
-  const [business, setBusiness] = useState<Business | null>(null)
   const [customers, setCustomers] = useState<Customer[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -58,21 +59,13 @@ export default function ClientsPage() {
   useEffect(() => {
     async function fetchData() {
       setLoading(true)
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) { setLoading(false); return }
-
-      const { data: businessData } = await supabase
-        .from('businesses').select('*').eq('owner_id', user.id).single<Business>()
-      if (!businessData) { setLoading(false); return }
-      setBusiness(businessData)
-
       const { data: rows } = await supabase
-        .from('customers').select('*').eq('business_id', businessData.id).order('created_at', { ascending: false })
+        .from('customers').select('*').eq('business_id', business.id).order('created_at', { ascending: false })
       setCustomers((rows || []) as Customer[])
       setLoading(false)
     }
     fetchData()
-  }, [supabase])
+  }, [supabase, business.id])
 
   const filtered = useMemo(() => {
     return customers.filter((c) => {

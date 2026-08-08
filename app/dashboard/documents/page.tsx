@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { FileText, Upload, Download, Trash2, Loader2, File } from 'lucide-react'
-import type { Business, DocumentFile } from '@/types'
+import type { DocumentFile } from '@/types'
 import { logActivity } from '@/lib/activity'
+import { useBusiness } from '@/lib/business-context'
 import { useT } from '@/lib/i18n'
 import PageHeader from '@/components/ui/PageHeader'
 import SearchBar from '@/components/ui/SearchBar'
@@ -35,8 +36,8 @@ export default function DocumentsPage() {
   const supabase = createClient()
   const { t } = useT()
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const { business } = useBusiness()
 
-  const [business, setBusiness] = useState<Business | null>(null)
   const [documents, setDocuments] = useState<DocumentFile[]>([])
   const [loading, setLoading] = useState(true)
   const [uploading, setUploading] = useState(false)
@@ -48,19 +49,13 @@ export default function DocumentsPage() {
   useEffect(() => {
     async function fetchData() {
       setLoading(true)
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) { setLoading(false); return }
-      const { data: businessData } = await supabase
-        .from('businesses').select('*').eq('owner_id', user.id).single<Business>()
-      if (!businessData) { setLoading(false); return }
-      setBusiness(businessData)
       const { data: docRows } = await supabase
-        .from('documents').select('*').eq('business_id', businessData.id).order('created_at', { ascending: false })
+        .from('documents').select('*').eq('business_id', business.id).order('created_at', { ascending: false })
       setDocuments((docRows || []) as DocumentFile[])
       setLoading(false)
     }
     fetchData()
-  }, [supabase])
+  }, [supabase, business.id])
 
   const filtered = useMemo(() => {
     if (!search.trim()) return documents

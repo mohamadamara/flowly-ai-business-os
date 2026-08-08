@@ -16,6 +16,7 @@ import {
   Wifi,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { useBusiness } from '@/lib/business-context'
 import type { Message, Customer } from '@/types'
 
 type Conversation = {
@@ -28,7 +29,7 @@ type Conversation = {
 export default function InboxPage() {
   const router = useRouter()
   const supabase = createClient()
-  const [business, setBusiness] = useState<any>(null)
+  const { business } = useBusiness()
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [selectedPhone, setSelectedPhone] = useState<string | null>(null)
   const [messages, setMessages] = useState<Message[]>([])
@@ -42,21 +43,11 @@ export default function InboxPage() {
   // Fetch business and conversations
   useEffect(() => {
     async function fetchData() {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
-
-      const { data: businessData } = await supabase
-        .from('businesses')
-        .select('*')
-        .eq('owner_id', user.id)
-        .single()
-      setBusiness(businessData)
-
       // Fetch all messages for this business
       const { data: allMessages } = await supabase
         .from('messages')
         .select('*')
-        .eq('business_id', businessData.id)
+        .eq('business_id', business.id)
         .order('created_at', { ascending: true })
 
       // Group by customer_phone
@@ -103,7 +94,7 @@ export default function InboxPage() {
     }
 
     fetchData()
-  }, [])
+  }, [supabase, business.id])
 
   // Fetch messages when conversation selected
   useEffect(() => {
@@ -155,9 +146,6 @@ export default function InboxPage() {
     if (!newMessage.trim() || !selectedPhone || !business || sending) return
 
     setSending(true)
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return
-
     await supabase.from('messages').insert({
       business_id: business.id,
       customer_phone: selectedPhone,

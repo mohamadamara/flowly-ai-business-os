@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { CheckSquare, Plus, Check, Calendar } from 'lucide-react'
-import type { Business, Project, Task, TaskPriority, TaskStatus } from '@/types'
+import type { Project, Task, TaskPriority, TaskStatus } from '@/types'
 import { logActivity } from '@/lib/activity'
+import { useBusiness } from '@/lib/business-context'
 import { useT } from '@/lib/i18n'
 import PageHeader from '@/components/ui/PageHeader'
 import SearchBar from '@/components/ui/SearchBar'
@@ -29,7 +30,7 @@ export default function TasksPage() {
   const supabase = createClient()
   const { t: tr } = useT()
 
-  const [business, setBusiness] = useState<Business | null>(null)
+  const { business } = useBusiness()
   const [tasks, setTasks] = useState<TaskWithProject[]>([])
   const [projects, setProjects] = useState<Project[]>([])
   const [loading, setLoading] = useState(true)
@@ -47,23 +48,16 @@ export default function TasksPage() {
   useEffect(() => {
     async function fetchData() {
       setLoading(true)
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) { setLoading(false); return }
-      const { data: businessData } = await supabase
-        .from('businesses').select('*').eq('owner_id', user.id).single<Business>()
-      if (!businessData) { setLoading(false); return }
-      setBusiness(businessData)
-
       const [{ data: taskRows }, { data: projectRows }] = await Promise.all([
-        supabase.from('tasks').select('*, project:projects(*)').eq('business_id', businessData.id).order('created_at', { ascending: false }),
-        supabase.from('projects').select('*').eq('business_id', businessData.id).order('name', { ascending: true }),
+        supabase.from('tasks').select('*, project:projects(*)').eq('business_id', business.id).order('created_at', { ascending: false }),
+        supabase.from('projects').select('*').eq('business_id', business.id).order('name', { ascending: true }),
       ])
       setTasks((taskRows || []) as TaskWithProject[])
       setProjects((projectRows || []) as Project[])
       setLoading(false)
     }
     fetchData()
-  }, [supabase])
+  }, [supabase, business.id])
 
   function endOfToday() { const d = new Date(); d.setHours(23, 59, 59, 999); return d }
 
