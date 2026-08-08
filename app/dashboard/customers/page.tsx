@@ -8,6 +8,7 @@ import {
 import type { Customer, CustomerTag, Invoice, Project, DocumentFile } from '@/types'
 import { logActivity } from '@/lib/activity'
 import { useBusiness } from '@/lib/business-context'
+import { formatCurrency, initials } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 import PageHeader from '@/components/ui/PageHeader'
 import SearchBar from '@/components/ui/SearchBar'
@@ -18,12 +19,6 @@ import EmptyState from '@/components/ui/EmptyState'
 type FilterPill = 'all' | 'new' | 'regular' | 'vip' | 'lapsed'
 type DetailTab = 'overview' | 'projects' | 'documents' | 'invoices'
 
-function initials(name: string) {
-  return name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
-}
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value)
-}
 function formatDate(value: string | null) {
   if (!value) return '—'
   return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })

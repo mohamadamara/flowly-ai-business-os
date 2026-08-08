@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Loader2, Megaphone, Send, Star, TrendingUp, Users } from 'lucide-react'
 import { useBusiness } from '@/lib/business-context'
+import { initials } from '@/lib/format'
 import type { Booking, Customer } from '@/types'
 
 type BookingWithCustomer = Booking & {
@@ -77,15 +78,6 @@ export default function GrowthPage() {
     () => Object.values(selectedPromoCustomers).filter(Boolean).length,
     [selectedPromoCustomers]
   )
-
-  function initials(name: string) {
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2)
-  }
 
   function formatDate(value: string | null) {
     if (!value) return '—'

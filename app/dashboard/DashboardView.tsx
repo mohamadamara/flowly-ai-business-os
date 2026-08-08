@@ -97,14 +97,14 @@ export default function DashboardView({
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Link
               href="/dashboard/tasks"
-              className="inline-flex items-center gap-2 rounded-control border border-black/10 bg-primary px-4 py-2.5 text-sm font-medium text-[#fff] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#33C2FF] hover:shadow-glow-primary"
+              className="press-scale inline-flex items-center gap-2 rounded-control border border-black/10 bg-primary px-4 py-2.5 text-sm font-medium text-[#fff] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#33C2FF] hover:shadow-glow-primary"
             >
               {t('dash.viewToday')}
               <ArrowRight size={15} className="rtl:rotate-180" />
             </Link>
             <Link
               href="/dashboard/tasks"
-              className="inline-flex items-center gap-2 rounded-control border border-line bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-white/70 transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:text-white"
+              className="press-scale inline-flex items-center gap-2 rounded-control border border-line bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-white/70 transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:text-white"
             >
               <Plus size={15} />
               {t('dash.newTask')}
@@ -126,13 +126,34 @@ export default function DashboardView({
           />
         </div>
         <div className="animate-slide-up delay-200">
-          <StatCard label={t('dash.kpi.clients')} value={activeClients} icon={<Users size={15} />} accent="#00B4FF" />
+          <StatCard
+            label={t('dash.kpi.clients')}
+            value={activeClients}
+            icon={<Users size={15} />}
+            accent="#00B4FF"
+            delta={activeClients === 1 ? '1 relationship' : `${activeClients} relationships`}
+            deltaTone="neutral"
+          />
         </div>
         <div className="animate-slide-up delay-300">
-          <StatCard label={t('dash.kpi.projects')} value={openProjects} icon={<FolderKanban size={15} />} accent="#2EE6A8" />
+          <StatCard
+            label={t('dash.kpi.projects')}
+            value={openProjects}
+            icon={<FolderKanban size={15} />}
+            accent="#2EE6A8"
+            delta={`${inProgressProjects} in progress`}
+            deltaTone="neutral"
+          />
         </div>
         <div className="animate-slide-up delay-400">
-          <StatCard label={t('dash.kpi.tasksDue')} value={tasksDueToday} icon={<ListChecks size={15} />} accent="#FFB454" />
+          <StatCard
+            label={t('dash.kpi.tasksDue')}
+            value={tasksDueToday}
+            icon={<ListChecks size={15} />}
+            accent="#FFB454"
+            delta={tasksDueToday === 0 ? t('dash.caught') : `${tasksDueToday} need${tasksDueToday === 1 ? 's' : ''} attention`}
+            deltaTone={tasksDueToday === 0 ? 'up' : 'neutral'}
+          />
         </div>
       </div>
 

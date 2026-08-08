@@ -4,13 +4,10 @@ import { useState, useEffect, useMemo } from 'react'
 import { Plus, Search, Calendar, Clock, Check, X, ChevronLeft, ChevronRight, MoreVertical, AlertCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useBusiness } from '@/lib/business-context'
+import { formatCurrency } from '@/lib/format'
 import type { Booking, BookingStatus, Customer, Service } from '@/types'
 
 type FilterTab = 'upcoming' | 'completed' | 'cancelled'
-
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value)
-}
 
 function statusBadgeClass(status: BookingStatus) {
   if (status === 'confirmed') return 'bg-blue-500/15 text-blue-400'

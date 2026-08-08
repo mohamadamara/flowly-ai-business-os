@@ -10,7 +10,7 @@ export default function Card({ hover, padded = true, className, children, ...pro
   return (
     <div
       className={clsx(
-        'rounded-card border border-line bg-surface',
+        'surface-elevated rounded-card border border-line',
         padded && 'p-6',
         hover && 'transition-colors duration-150 hover:border-line-strong hover:bg-surface-hover',
         className

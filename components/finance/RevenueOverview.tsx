@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Wallet, Plus, ArrowUpCircle, ArrowDownCircle, Trash2, Scale } from 'lucide-react'
-import type { Business, Customer, Expense, ExpenseCategory, Invoice } from '@/types'
+import type { Customer, Expense, ExpenseCategory, Invoice } from '@/types'
 import { logActivity } from '@/lib/activity'
+import { useBusiness } from '@/lib/business-context'
+import { formatCurrency } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
@@ -29,9 +31,6 @@ type Transaction = {
 
 const CATEGORIES: ExpenseCategory[] = ['rent', 'supplies', 'software', 'marketing', 'salary', 'other']
 
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value)
-}
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
@@ -42,8 +41,8 @@ function customerOf(inv: InvoiceWithCustomer) {
 export default function RevenueOverview() {
   const supabase = createClient()
   const { t } = useT()
+  const { business } = useBusiness()
 
-  const [business, setBusiness] = useState<Business | null>(null)
   const [invoices, setInvoices] = useState<InvoiceWithCustomer[]>([])
   const [expenses, setExpenses] = useState<Expense[]>([])
   const [loading, setLoading] = useState(true)
@@ -60,26 +59,19 @@ export default function RevenueOverview() {
   useEffect(() => {
     async function fetchData() {
       setLoading(true)
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) { setLoading(false); return }
-      const { data: businessData } = await supabase
-        .from('businesses').select('*').eq('owner_id', user.id).single<Business>()
-      if (!businessData) { setLoading(false); return }
-      setBusiness(businessData)
-
       const [{ data: invoiceRows }, { data: expenseRows }] = await Promise.all([
         supabase.from('invoices').select('*, customer:customers(*)')
-          .eq('business_id', businessData.id).eq('status', 'paid')
+          .eq('business_id', business.id).eq('status', 'paid')
           .order('created_at', { ascending: false }),
         supabase.from('expenses').select('*')
-          .eq('business_id', businessData.id).order('spent_at', { ascending: false }),
+          .eq('business_id', business.id).order('spent_at', { ascending: false }),
       ])
       setInvoices((invoiceRows || []) as InvoiceWithCustomer[])
       setExpenses((expenseRows || []) as Expense[])
       setLoading(false)
     }
     fetchData()
-  }, [supabase])
+  }, [supabase, business.id])
 
   const transactions = useMemo<Transaction[]>(() => {
     const moneyIn: Transaction[] = invoices.map((inv) => ({
