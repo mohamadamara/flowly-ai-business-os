@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { Activity } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
+import { getOwnerBusiness } from '@/lib/supabase/session'
 import EmptyState from '@/components/ui/EmptyState'
 import DashboardView, { type EventRow, type PriorityTask } from './DashboardView'
 import { buildMonthPoints } from '@/lib/moneyFlow'
-import type { Business } from '@/types'
 
 type OpenTask = {
   id: string
@@ -24,14 +24,7 @@ function monthBounds(date = new Date()) {
 export default async function DashboardHomePage() {
   const supabase = createClient()
 
-  const { data: authData } = await supabase.auth.getUser()
-  const userId = authData.user?.id
-
-  const { data: business } = await supabase
-    .from('businesses')
-    .select('*')
-    .eq('owner_id', userId ?? '')
-    .single<Business>()
+  const business = await getOwnerBusiness()
 
   if (!business) {
     return (

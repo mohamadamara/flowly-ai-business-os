@@ -1,26 +1,16 @@
 import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
 import DashboardShell from '@/components/shell/DashboardShell'
-import type { Business } from '@/types'
+import { getAuthedUser, getOwnerBusiness } from '@/lib/supabase/session'
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
-  const supabase = createClient()
+  const user = await getAuthedUser()
 
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser()
-
-  if (error || !user) {
+  if (!user) {
     redirect('/login')
   }
 
-  const { data: business } = await supabase
-    .from('businesses')
-    .select('*')
-    .eq('owner_id', user.id)
-    .single<Business>()
+  const business = await getOwnerBusiness()
 
   if (!business) {
     redirect('/onboarding')

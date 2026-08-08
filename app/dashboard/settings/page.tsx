@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Building, CreditCard, Lock, Loader2, Save } from 'lucide-react'
-import type { Business, BusinessCategory } from '@/types'
+import type { BusinessCategory } from '@/types'
 import Toast from '@/components/ui/Toast'
 import PayPalBilling from '@/components/billing/PayPalBilling'
 import PageHeader from '@/components/ui/PageHeader'
+import { useBusiness } from '@/lib/business-context'
 import { useT } from '@/lib/i18n'
 import Button from '@/components/ui/Button'
 
@@ -25,8 +26,8 @@ const TABS: { key: TabType; label: string; icon: typeof Building }[] = [
 export default function SettingsPage() {
   const supabase = createClient()
   const { t } = useT()
+  const { business } = useBusiness()
   const [activeTab, setActiveTab] = useState<TabType>('workspace')
-  const [business, setBusiness] = useState<Business | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null)
@@ -45,23 +46,15 @@ export default function SettingsPage() {
     async function loadData() {
       setLoading(true)
       try {
-        const { data: authData } = await supabase.auth.getUser()
-        if (!authData.user) return
-
-        const { data: businessData, error } = await supabase
-          .from('businesses').select('*').eq('owner_id', authData.user.id).single()
-        if (error || !businessData) { showToast('Could not load workspace settings.', 'error'); return }
-
-        setBusiness(businessData)
         setForm({
-          name: businessData.name || '', phone: businessData.phone || '', whatsapp_number: businessData.whatsapp_number || '',
-          email: businessData.email || '', category: businessData.category || 'other', address: businessData.address || '',
+          name: business.name || '', phone: business.phone || '', whatsapp_number: business.whatsapp_number || '',
+          email: business.email || '', category: business.category || 'other', address: business.address || '',
         })
 
         const [{ count: customers }, { count: projects }, { count: invoices }] = await Promise.all([
-          supabase.from('customers').select('*', { count: 'exact', head: true }).eq('business_id', businessData.id),
-          supabase.from('projects').select('*', { count: 'exact', head: true }).eq('business_id', businessData.id),
-          supabase.from('invoices').select('*', { count: 'exact', head: true }).eq('business_id', businessData.id),
+          supabase.from('customers').select('*', { count: 'exact', head: true }).eq('business_id', business.id),
+          supabase.from('projects').select('*', { count: 'exact', head: true }).eq('business_id', business.id),
+          supabase.from('invoices').select('*', { count: 'exact', head: true }).eq('business_id', business.id),
         ])
         setStats({ customers: customers || 0, projects: projects || 0, invoices: invoices || 0 })
       } catch {
@@ -71,7 +64,7 @@ export default function SettingsPage() {
       }
     }
     loadData()
-  }, [supabase])
+  }, [supabase, business])
 
   async function handleSaveWorkspace() {
     if (!business || saving) return
