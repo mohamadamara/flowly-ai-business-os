@@ -40,63 +40,59 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="w-full max-w-[400px] rounded-2xl border border-white/10 bg-[#0E0E1A] p-8">
-      <h1 className="text-2xl font-bold text-white" style={{ fontFamily: "'Syne', sans-serif" }}>
-        Welcome back
-      </h1>
-      <p className="mt-2 text-sm text-white/45">Sign in to your Flowly account</p>
+    <div>
+      <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10.5, letterSpacing: '.14em', color: '#8f6a55', marginBottom: 14 }}>SIGN IN / 01</div>
+      <h1 style={{ margin: 0, fontFamily: "'Archivo', sans-serif", fontSize: 34, fontWeight: 700, letterSpacing: '-.03em', lineHeight: 1.05 }}>Welcome back</h1>
+      <p style={{ marginTop: 10, fontSize: 15, color: '#a49d94' }}>Sign in to your Flowly workspace.</p>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+      <form onSubmit={handleSubmit} className="mt-7 space-y-4">
         <div>
-          <label className="mb-1.5 block text-[13px] text-white/60">Email</label>
+          <label className="auth-label" htmlFor="email">EMAIL</label>
           <input
+            id="email"
             type="email"
-            placeholder="you@example.com"
+            autoComplete="email"
+            placeholder="you@business.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-xl border border-white/10 bg-[#141422] px-4 py-3 text-white placeholder:text-white/25 outline-none transition focus:border-[#00B4FF]"
+            className="auth-input"
           />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-[13px] text-white/60">Password</label>
+          <label className="auth-label" htmlFor="password">PASSWORD</label>
           <input
+            id="password"
             type="password"
+            autoComplete="current-password"
             placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-xl border border-white/10 bg-[#141422] px-4 py-3 text-white placeholder:text-white/25 outline-none transition focus:border-[#00B4FF]"
+            className="auth-input"
           />
         </div>
 
         {error ? (
-          <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-[13px] text-red-400">
+          <div style={{ borderRadius: 6, border: '1px solid rgba(214,70,50,.32)', background: 'rgba(214,70,50,.10)', padding: '11px 14px', fontSize: 13, color: '#e7a08e' }}>
             {error}
           </div>
         ) : null}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white disabled:opacity-70"
-          style={{ background: 'linear-gradient(135deg, #00B4FF, #7B2FFF)' }}
-        >
+        <button type="submit" disabled={loading} className="auth-btn">
           {loading ? (
             <>
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-              Signing in...
+              SIGNING IN…
             </>
           ) : (
-            'Sign in'
+            'SIGN IN →'
           )}
         </button>
       </form>
 
-      <p className="mt-4 text-center text-[13px] text-white/40">
+      <p style={{ marginTop: 22, fontSize: 13.5, color: '#8f8a82' }}>
         Don&apos;t have an account?{' '}
-        <Link href="/signup" className="font-medium text-[#00B4FF]">
-          Sign up
-        </Link>
+        <Link href="/signup" style={{ fontWeight: 600, color: '#c9603a' }}>Create one</Link>
       </p>
     </div>
   )

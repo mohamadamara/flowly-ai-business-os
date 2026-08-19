@@ -1,479 +1,720 @@
 'use client'
+/* eslint-disable @next/next/no-img-element */
 
 import Link from 'next/link'
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { Menu, X, ChevronDown } from 'lucide-react'
-import Logo from '@/components/ui/Logo'
+import { useEffect, useState } from 'react'
 
-/* ── Design palette (from the uploaded "Flowly Homepage" design) ── */
+/* ── Palette (from "Flowly Landing v2" design) ── */
 const C = {
-  bg: '#000000',
-  text: '#EDEDED',
-  sub: '#9A9A9A',
-  subDim: '#8A8A8A',
-  primary: '#5B8DEF',
-  primarySoft: '#8FB3F7',
-  purple: '#7C5CFC',
-  purpleSoft: '#B9A8FF',
-  green: '#34D399',
-  orange: '#FB923C',
-  red: '#F87171',
-  border: '#161616',
-  border2: '#1A1A1A',
-  border3: '#222222',
-  card: '#0A0A0A',
-  cardInner: '#101010',
+  bg: '#191918',
+  panel: '#222220',
+  panel2: '#1e1d1c',
+  panel3: '#1d1c1b',
+  panel4: '#252423',
+  footer: '#1c1b1a',
+  text: '#efeae2',
+  text2: '#d8d2c9',
+  muted: '#a49d94',
+  muted2: '#9c968d',
+  dim: '#6f6a63',
+  dim2: '#8f8a82',
+  border: '#3a3935',
+  border2: '#2f2e2b',
+  border3: '#2b2a28',
+  rust: '#b9502c',
+  rustHover: '#c9603a',
+  rustDim: '#8f6a55',
+  green: '#8b9c7d',
 }
 const MONO = "'JetBrains Mono', ui-monospace, monospace"
-const EASE = [0.16, 1, 0.3, 1] as const
+const mono = (extra: React.CSSProperties = {}): React.CSSProperties => ({ fontFamily: MONO, ...extra })
 
-/* Nav links → real in-page section anchors (kept functional) */
-const NAV = [
-  { label: 'Product', href: '#product' },
-  { label: 'Industries', href: '#industries' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'Customers', href: '#customers' },
+/* Buttons → real routes (functionality preserved) */
+const R = {
+  signup: '/signup',
+  login: '/login',
+  // "Talk to us" opens the visitor's email client addressed straight to the owner
+  sales: 'mailto:mohamadaamara545@gmail.com?subject=Flowly%20-%20Talk%20to%20us',
+  phone: 'tel:+972527009593',
+  instagram: 'https://www.instagram.com/flowly_tp1?igsh=YXp1d2FnN2dsNXBn&igsi=YXp1d2FnN2dsNXBn&utm_source=qr',
+}
+const PHONE_DISPLAY = '+972 52-700-9593'
+
+/* ══════════════════════════════════════════════════════════════
+   INTERACTIVE DEMO DASHBOARD — the hero mockup, now live.
+   Sidebar switches views, the period dropdown works, and the
+   in-panel buttons respond (dismiss / navigate / toast).
+   ══════════════════════════════════════════════════════════════ */
+type NavKey = 'dashboard' | 'leads' | 'bookings' | 'invoices' | 'tasks' | 'conversations'
+const NAV: { key: NavKey; label: string; count?: string; badge?: string }[] = [
+  { key: 'dashboard', label: 'Dashboard' },
+  { key: 'leads', label: 'Leads', count: '34' },
+  { key: 'bookings', label: 'Bookings', count: '47' },
+  { key: 'invoices', label: 'Invoices' },
+  { key: 'tasks', label: 'Tasks', badge: '12' },
+  { key: 'conversations', label: 'Conversations' },
+]
+const PERIODS = ['THIS MONTH', 'LAST MONTH', 'THIS WEEK'] as const
+type Period = (typeof PERIODS)[number]
+const STATS: Record<Period, { rev: string; revd: string; leads: string; book: string; tasks: string }> = {
+  'THIS MONTH': { rev: '$18,420', revd: '+14.8% THIS MONTH', leads: '128', book: '47', tasks: '12' },
+  'LAST MONTH': { rev: '$16,040', revd: '+8.2% VS PRIOR', leads: '112', book: '41', tasks: '9' },
+  'THIS WEEK': { rev: '$4,860', revd: '+3.1% THIS WEEK', leads: '34', book: '12', tasks: '5' },
+}
+const LEADS = [
+  { in: 'DW', name: 'Dana Whitlock', src: 'Website form', score: 82, status: 'HIGH INTENT', sc: C.green },
+  { in: 'TS', name: 'Theo Sandberg', src: 'Referral', score: 64, status: 'WARM', sc: C.rustHover },
+  { in: 'MP', name: 'Maple Co.', src: 'Instagram DM', score: 48, status: 'NEW', sc: C.muted2 },
+  { in: 'RA', name: 'R. Alvarez', src: 'Missed call', score: 71, status: 'WARM', sc: C.rustHover },
+  { in: 'PL', name: 'Priya Lang', src: 'Website form', score: 55, status: 'NEW', sc: C.muted2 },
+]
+const BOOKINGS = [
+  { time: 'TODAY 3:30', name: 'Site visit — R. Alvarez', meta: 'CONFIRMED / 45 MIN', c: C.green, active: true },
+  { time: 'TODAY 5:00', name: 'Intro call — Maple Co.', meta: 'PENDING REPLY', c: C.muted2 },
+  { time: 'TUE 10:00', name: 'Consultation — Dana W.', meta: 'CONFIRMED / 30 MIN', c: C.green },
+  { time: 'TUE 2:00', name: 'Open slot', meta: 'AVAILABLE', c: C.dim, dashed: true },
+  { time: 'WED 11:00', name: 'Follow-up — Theo S.', meta: 'CONFIRMED', c: C.green },
+]
+const INVOICES = [
+  { id: '#1109', label: 'Northline retainer', amt: '$2,150', status: 'PAID', c: C.green },
+  { id: '#1110', label: 'Site build — phase 1', amt: '$6,400', status: 'DUE 3D', c: C.rustHover },
+  { id: '#1111', label: 'Maple Co. deposit', amt: '$1,200', status: 'DRAFT', c: C.muted2 },
+  { id: '#1112', label: 'Brand refresh', amt: '$3,800', status: 'SENT', c: C.text2 },
+  { id: '#1108', label: 'July retainer', amt: '$2,150', status: 'PAID', c: C.green },
+]
+const TASKS = [
+  { id: 't1', label: 'Send follow-up to Dana Whitlock', due: 'DUE TODAY', urgent: true },
+  { id: 't2', label: 'Prepare quote #2215 for Maple Co.', due: 'DUE TODAY', urgent: true },
+  { id: 't3', label: 'Confirm Tuesday site visit', due: 'DUE TODAY', urgent: true },
+  { id: 't4', label: 'Review invoice #1110', due: 'AUG 17', urgent: false },
+  { id: 't5', label: 'Update Northline project board', due: 'AUG 18', urgent: false },
+  { id: 't6', label: 'Send August summary to owner', due: 'AUG 20', urgent: false },
+]
+const CONVOS = [
+  { in: 'DW', name: 'Dana Whitlock', msg: 'Looks good — can we start Sept 2?', unread: true },
+  { in: 'TS', name: 'Theo Sandberg', msg: 'Sending the deposit today.', unread: true },
+  { in: 'MP', name: 'Maple Co.', msg: 'Does 5pm still work for you?', unread: true },
+  { in: 'RA', name: 'R. Alvarez', msg: 'Thanks — see you Tuesday.', unread: false },
+  { in: 'PL', name: 'Priya Lang', msg: 'Can you send the brochure?', unread: false },
 ]
 
-function Reveal({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
+function panelHead(left: React.ReactNode, right?: React.ReactNode) {
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.7, ease: EASE, delay }}
+    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 13px', borderBottom: `1px solid ${C.border2}`, ...mono({ fontSize: 10, letterSpacing: '.08em', color: C.dim }) }}>
+      <span>{left}</span>{right != null && <span>{right}</span>}
+    </div>
+  )
+}
+
+function DemoDashboard() {
+  const [nav, setNav] = useState<NavKey>('dashboard')
+  const [period, setPeriod] = useState<Period>('THIS MONTH')
+  const [periodOpen, setPeriodOpen] = useState(false)
+  const [dismissed, setDismissed] = useState<string[]>([])
+  const [done, setDone] = useState<string[]>([])
+  const [toast, setToast] = useState<string | null>(null)
+
+  const flash = (msg: string) => { setToast(msg); window.clearTimeout((flash as any)._t); (flash as any)._t = window.setTimeout(() => setToast(null), 2200) }
+  const s = STATS[period]
+  const title = NAV.find((n) => n.key === nav)!.label
+
+  const navItem = (item: (typeof NAV)[number]) => {
+    const active = nav === item.key
+    return (
+      <button
+        key={item.key}
+        onClick={() => { setNav(item.key); setPeriodOpen(false) }}
+        aria-current={active ? 'page' : undefined}
+        style={{
+          display: 'flex', alignItems: 'center', gap: 9, padding: '7px 6px', borderRadius: 4, width: '100%', textAlign: 'left', cursor: 'pointer',
+          background: active ? '#292927' : 'transparent', color: active ? '#f1ece4' : C.muted2, border: 'none', ...mono({ fontSize: 11.5 }), transition: 'background .15s ease, color .15s ease',
+        }}
+        onMouseEnter={(e) => { if (!active) { e.currentTarget.style.background = '#252423'; e.currentTarget.style.color = C.text } }}
+        onMouseLeave={(e) => { if (!active) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = C.muted2 } }}
+      >
+        <span style={{ width: 5, height: 5, borderRadius: '50%', background: active ? C.rustHover : C.border, flex: 'none' }} />
+        {item.label}
+        <span style={{ flex: 1 }} />
+        {item.count && <span style={{ color: C.dim }}>{item.count}</span>}
+        {item.badge && <span style={{ background: C.rust, color: '#f8f3ec', borderRadius: 3, padding: '1px 5px', fontSize: 9.5 }}>{item.badge}</span>}
+      </button>
+    )
+  }
+
+  const miniBtn = (label: string, onClick: () => void, primary = false): React.ReactNode => (
+    <button onClick={onClick} style={{ cursor: 'pointer', ...mono({ fontSize: 10.5, letterSpacing: '.06em' }), borderRadius: 4, padding: '6px 10px', ...(primary ? { background: C.rust, color: '#f8f3ec', border: '1px solid rgba(255,255,255,.16)' } : { color: C.muted, background: 'transparent', border: `1px solid ${C.border}` }) }}>{label}</button>
+  )
+
+  /* ── per-view content ── */
+  function renderMain() {
+    if (nav === 'dashboard') {
+      return (
+        <>
+          {/* KPIs (react to the period dropdown) */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', borderBottom: `1px solid ${C.border}` }}>
+            {[
+              ['REVENUE', s.rev, s.revd, C.green],
+              ['LEADS', s.leads, '34 NEW THIS WEEK', C.muted2],
+              ['BOOKINGS', s.book, '82% CONFIRMED', C.muted2],
+              ['TASKS', s.tasks, '3 DUE TODAY', C.rustHover],
+            ].map(([label, value, sub, subc], i) => (
+              <div key={label} style={{ padding: '18px 22px', borderRight: i < 3 ? `1px solid ${C.border}` : undefined }}>
+                <div style={mono({ fontSize: 10, letterSpacing: '.1em', color: C.dim })}>{label}</div>
+                <div style={mono({ fontSize: 26, fontWeight: 500, marginTop: 10, letterSpacing: '-.02em' })}>{value}{label === 'TASKS' && <span style={{ fontSize: 13, color: C.dim }}> OPEN</span>}</div>
+                <div style={mono({ fontSize: 10, letterSpacing: '.06em', color: subc, marginTop: 7 })}>{sub}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.25fr) minmax(0,1fr)' }}>
+            {/* left: AI ops + activity */}
+            <div style={{ borderRight: `1px solid ${C.border}` }}>
+              <div style={{ padding: '16px 22px 18px', borderBottom: `1px solid ${C.border}` }}>
+                <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+                  <div style={mono({ fontSize: 10, letterSpacing: '.1em', color: C.dim })}>FLOWLY AI / OPERATIONS</div>
+                  <div style={mono({ fontSize: 10, color: C.dim })}>{2 - dismissed.length} RECOMMENDATIONS</div>
+                </div>
+                {!dismissed.includes('rec1') && (
+                  <div style={{ marginTop: 14, border: `1px solid ${C.border}`, borderLeft: `1px solid ${C.rust}`, borderRadius: 5, background: C.panel4, padding: '13px 15px' }}>
+                    <div style={{ fontSize: 13.5, lineHeight: 1.5, color: C.text }}>3 leads have not received a follow-up in the last 24 hours.</div>
+                    <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+                      {miniBtn('FOLLOW UP', () => { setDismissed((d) => [...d, 'rec1']); flash('Follow-up sequence sent to 3 leads') }, true)}
+                      {miniBtn('VIEW LEADS', () => setNav('leads'))}
+                    </div>
+                  </div>
+                )}
+                {!dismissed.includes('rec2') && (
+                  <div style={{ marginTop: 10, border: `1px solid ${C.border}`, borderRadius: 5, background: C.panel4, padding: '13px 15px' }}>
+                    <div style={{ fontSize: 13.5, lineHeight: 1.5, color: C.text2 }}>Your Tuesday schedule has 2 unused appointment slots.</div>
+                    <div style={{ display: 'flex', gap: 8, marginTop: 12, alignItems: 'center' }}>
+                      {miniBtn('FILL SLOTS', () => { setNav('bookings'); flash('Opening the booking calendar') })}
+                      <button onClick={() => setDismissed((d) => [...d, 'rec2'])} style={{ cursor: 'pointer', ...mono({ fontSize: 10.5, letterSpacing: '.06em', color: C.dim }), background: 'transparent', border: 'none', padding: '6px 4px' }}>DISMISS</button>
+                    </div>
+                  </div>
+                )}
+                {dismissed.length === 2 && (
+                  <div style={{ marginTop: 14, ...mono({ fontSize: 11, color: C.dim }) }}>● ALL CAUGHT UP / NO OPEN RECOMMENDATIONS</div>
+                )}
+              </div>
+              <div style={{ padding: '16px 22px 20px' }}>
+                <div style={mono({ fontSize: 10, letterSpacing: '.1em', color: C.dim, marginBottom: 12 })}>CUSTOMER ACTIVITY</div>
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  {[
+                    ['02:41 PM', 'Dana Whitlock replied to quote #2214', 'RESPONDED', C.green],
+                    ['01:58 PM', 'Follow-up sequence sent to 6 leads', 'AI ACTION', C.rustHover],
+                    ['12:20 PM', 'Invoice #1109 paid — $2,150', 'SETTLED', C.green],
+                    ['11:02 AM', 'New lead from website form', 'CAPTURED', C.muted2],
+                  ].map(([time, text, tag, tagc], i, arr) => (
+                    <div key={i as number} style={{ display: 'grid', gridTemplateColumns: '76px minmax(0,1fr) 96px', gap: 12, padding: '9px 0', borderBottom: i < arr.length - 1 ? `1px solid ${C.border3}` : undefined, ...mono({ fontSize: 11 }), alignItems: 'center' }}>
+                      <span style={{ color: C.dim }}>{time}</span>
+                      <span style={{ color: C.text2, fontFamily: 'Archivo, sans-serif', fontSize: 13 }}>{text}</span>
+                      <span style={{ color: tagc, textAlign: 'right' }}>{tag}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            {/* right: bookings + conversations */}
+            <div>
+              <div style={{ padding: '16px 22px 18px', borderBottom: `1px solid ${C.border}` }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', ...mono({ fontSize: 10, letterSpacing: '.1em', color: C.dim, marginBottom: 12 }) }}><span>UPCOMING BOOKINGS</span><button onClick={() => setNav('bookings')} style={{ cursor: 'pointer', background: 'transparent', border: 'none', ...mono({ fontSize: 10, letterSpacing: '.1em', color: C.rustHover }) }}>VIEW ALL →</button></div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {BOOKINGS.slice(0, 3).map((b) => (
+                    <div key={b.time} style={{ display: 'flex', alignItems: 'center', gap: 11, border: b.dashed ? `1px dashed ${C.border}` : `1px solid ${C.border}`, borderRadius: 5, padding: '10px 12px', background: b.active ? C.panel4 : 'transparent' }}>
+                      <span style={mono({ fontSize: 11, color: b.c })}>{b.time.replace('TODAY ', '')}</span>
+                      <div style={{ minWidth: 0 }}><div style={{ fontSize: 12.5, color: C.text }}>{b.name}</div><div style={mono({ fontSize: 10, color: C.dim, marginTop: 3 })}>{b.meta}</div></div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div style={{ padding: '16px 22px 20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', ...mono({ fontSize: 10, letterSpacing: '.1em', color: C.dim, marginBottom: 12 }) }}><span>RECENT CONVERSATIONS</span><span style={{ color: C.rustHover }}>3 UNREAD</span></div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
+                  {CONVOS.slice(0, 3).map((c) => (
+                    <button key={c.name} onClick={() => setNav('conversations')} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left', padding: 0 }}>
+                      <span style={{ width: 26, height: 26, borderRadius: '50%', background: '#2f2d2b', border: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', ...mono({ fontSize: 9.5, color: '#c2bcb3' }), flex: 'none' }}>{c.in}</span>
+                      <div style={{ minWidth: 0 }}><div style={{ fontSize: 12.5, color: C.text }}>{c.name}</div><div style={{ fontSize: 12, color: C.dim2, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.msg}</div></div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )
+    }
+
+    if (nav === 'leads') {
+      return (
+        <div style={{ padding: 22 }}>
+          <div style={{ border: `1px solid ${C.border}`, borderRadius: 6, background: C.panel }}>
+            {panelHead('ALL LEADS / SCORED', '34 NEW')}
+            {LEADS.map((l, i) => (
+              <div key={l.name} style={{ display: 'grid', gridTemplateColumns: '26px minmax(0,1.2fr) minmax(0,1fr) 96px', gap: 12, alignItems: 'center', padding: '12px 14px', borderBottom: i < LEADS.length - 1 ? `1px solid ${C.border2}` : undefined }}>
+                <span style={{ width: 26, height: 26, borderRadius: '50%', background: '#2f2d2b', border: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', ...mono({ fontSize: 9.5, color: '#c2bcb3' }) }}>{l.in}</span>
+                <div style={{ minWidth: 0 }}><div style={{ fontSize: 13, color: C.text }}>{l.name}</div><div style={mono({ fontSize: 10, color: C.dim, marginTop: 2 })}>{l.src.toUpperCase()}</div></div>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ flex: 1, height: 3, background: C.border2, borderRadius: 2 }}><span style={{ display: 'block', height: 3, width: `${l.score}%`, background: l.score > 70 ? C.rust : '#7f7a72', borderRadius: 2 }} /></span><span style={mono({ fontSize: 10.5, color: C.muted2 })}>{l.score}</span></span>
+                <span style={mono({ fontSize: 10, letterSpacing: '.06em', color: l.sc, textAlign: 'right' })}>{l.status}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )
+    }
+
+    if (nav === 'bookings') {
+      return (
+        <div style={{ padding: 22 }}>
+          <div style={{ border: `1px solid ${C.border}`, borderRadius: 6, background: C.panel }}>
+            {panelHead('SCHEDULE / THIS WEEK', '47 TOTAL')}
+            <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {BOOKINGS.map((b) => (
+                <div key={b.time} style={{ display: 'flex', alignItems: 'center', gap: 14, border: b.dashed ? `1px dashed ${C.border}` : `1px solid ${C.border}`, borderRadius: 5, padding: '12px 14px', background: b.active ? C.panel4 : 'transparent' }}>
+                  <span style={mono({ fontSize: 11, color: b.c, width: 92 })}>{b.time}</span>
+                  <div style={{ minWidth: 0, flex: 1 }}><div style={{ fontSize: 13, color: C.text }}>{b.name}</div><div style={mono({ fontSize: 10, color: C.dim, marginTop: 3 })}>{b.meta}</div></div>
+                  {b.dashed && miniBtn('FILL', () => flash('Slot offered to waitlist'))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    if (nav === 'invoices') {
+      return (
+        <div style={{ padding: 22 }}>
+          <div style={{ border: `1px solid ${C.border}`, borderRadius: 6, background: C.panel }}>
+            {panelHead('INVOICES / AUGUST', s.rev)}
+            {INVOICES.map((inv, i) => (
+              <div key={inv.id} style={{ display: 'grid', gridTemplateColumns: '74px minmax(0,1fr) 90px 84px', gap: 10, padding: '13px 14px', borderBottom: i < INVOICES.length - 1 ? `1px solid ${C.border2}` : undefined, ...mono({ fontSize: 11 }), alignItems: 'center' }}>
+                <span style={{ color: C.dim }}>{inv.id}</span>
+                <span style={{ color: C.text2, fontFamily: 'Archivo, sans-serif', fontSize: 13 }}>{inv.label}</span>
+                <span style={{ color: C.text, textAlign: 'right' }}>{inv.amt}</span>
+                <span style={{ color: inv.c, textAlign: 'right' }}>{inv.status}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )
+    }
+
+    if (nav === 'tasks') {
+      return (
+        <div style={{ padding: 22 }}>
+          <div style={{ border: `1px solid ${C.border}`, borderRadius: 6, background: C.panel }}>
+            {panelHead('TASKS / OPEN', `${TASKS.length - done.length} REMAINING`)}
+            {TASKS.map((tk, i) => {
+              const isDone = done.includes(tk.id)
+              return (
+                <button key={tk.id} onClick={() => setDone((d) => (d.includes(tk.id) ? d.filter((x) => x !== tk.id) : [...d, tk.id]))} style={{ width: '100%', textAlign: 'left', cursor: 'pointer', background: 'transparent', border: 'none', display: 'grid', gridTemplateColumns: '20px minmax(0,1fr) 92px', gap: 12, alignItems: 'center', padding: '13px 14px', borderBottom: i < TASKS.length - 1 ? `1px solid ${C.border2}` : undefined }}>
+                  <span style={{ width: 16, height: 16, borderRadius: 4, border: `1px solid ${isDone ? C.green : C.border}`, background: isDone ? C.green : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#191918', fontSize: 11, fontWeight: 700 }}>{isDone ? '✓' : ''}</span>
+                  <span style={{ fontSize: 13, color: isDone ? C.dim : C.text, textDecoration: isDone ? 'line-through' : 'none' }}>{tk.label}</span>
+                  <span style={mono({ fontSize: 10, letterSpacing: '.06em', color: isDone ? C.dim : tk.urgent ? C.rustHover : C.muted2, textAlign: 'right' })}>{isDone ? 'DONE' : tk.due}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )
+    }
+
+    // conversations
+    return (
+      <div style={{ padding: 22 }}>
+        <div style={{ border: `1px solid ${C.border}`, borderRadius: 6, background: C.panel }}>
+          {panelHead('CONVERSATIONS', <span style={{ color: C.rustHover }}>3 UNREAD</span>)}
+          <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {CONVOS.map((c) => (
+              <div key={c.name} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                <span style={{ width: 30, height: 30, borderRadius: '50%', background: '#2f2d2b', border: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', ...mono({ fontSize: 10, color: '#c2bcb3' }), flex: 'none' }}>{c.in}</span>
+                <div style={{ minWidth: 0, flex: 1 }}><div style={{ fontSize: 13, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>{c.name}{c.unread && <span style={{ width: 6, height: 6, borderRadius: '50%', background: C.rustHover }} />}</div><div style={{ fontSize: 12.5, color: C.dim2, marginTop: 2 }}>{c.msg}</div></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="mt-12 lg:mt-[72px]" style={{ position: 'relative', border: `1px solid ${C.border}`, borderRadius: 8, background: C.panel, overflow: 'hidden' }}>
+      {/* browser chrome */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderBottom: `1px solid ${C.border}`, ...mono({ fontSize: 10.5, letterSpacing: '.06em', color: C.dim }) }}>
+        <span style={{ display: 'flex', gap: 5 }}>{[0, 1, 2].map((i) => <span key={i} style={{ width: 7, height: 7, borderRadius: '50%', background: C.border, display: 'block' }} />)}</span>
+        <span style={{ marginLeft: 8 }}>app.flowly.com/{nav}</span>
+        <span style={{ flex: 1 }} />
+        <span className="hidden sm:inline">SYNCED 02:41 AGO</span>
+        <span style={{ color: C.green }}>● AI STATUS / ACTIVE</span>
+      </div>
+
+      <div style={{ overflowX: 'auto' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '196px minmax(0,1fr)', minWidth: 900 }}>
+          {/* sidebar */}
+          <aside style={{ borderRight: `1px solid ${C.border}`, padding: '18px 14px', background: C.panel2, minHeight: 520 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '0 6px 16px', borderBottom: `1px solid ${C.border2}`, marginBottom: 14 }}>
+              <img src="/flowly-mark-rust.png" alt="" style={{ height: 15, width: 'auto', display: 'block', flex: 'none' }} />
+              <div style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: '.02em' }}>Northline Studio</div>
+            </div>
+            <div style={mono({ fontSize: 9.5, letterSpacing: '.12em', color: C.dim, padding: '0 6px 9px' })}>WORKSPACE</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>{NAV.map(navItem)}</div>
+            <div style={mono({ fontSize: 9.5, letterSpacing: '.12em', color: C.dim, padding: '22px 6px 9px' })}>AUTOMATIONS</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, ...mono({ fontSize: 11.5, color: C.muted2 }) }}>
+              <button onClick={() => flash('Follow-up engine is running')} style={{ textAlign: 'left', cursor: 'pointer', background: 'transparent', border: 'none', color: C.muted2, padding: '7px 6px', ...mono({ fontSize: 11.5 }) }}>Follow-up engine</button>
+              <button onClick={() => flash('Booking reminders active')} style={{ textAlign: 'left', cursor: 'pointer', background: 'transparent', border: 'none', color: C.muted2, padding: '7px 6px', ...mono({ fontSize: 11.5 }) }}>Booking reminders</button>
+              <div style={{ padding: '7px 6px', color: C.dim }}>+ New workflow</div>
+            </div>
+          </aside>
+
+          {/* main */}
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '14px 22px', borderBottom: `1px solid ${C.border}` }}>
+              <div style={{ fontSize: 14, fontWeight: 600, letterSpacing: '-.01em' }}>{title}</div>
+              <div style={mono({ fontSize: 10.5, color: C.dim, letterSpacing: '.06em' })}>AUG 15 / WEEK 33</div>
+              <span style={{ flex: 1 }} />
+              <div style={{ position: 'relative' }}>
+                <button onClick={() => setPeriodOpen((o) => !o)} aria-expanded={periodOpen} style={{ cursor: 'pointer', ...mono({ fontSize: 10.5, color: C.muted2 }), background: 'transparent', border: `1px solid ${C.border}`, borderRadius: 4, padding: '5px 9px' }}>{period} ▾</button>
+                {periodOpen && (
+                  <div style={{ position: 'absolute', top: 'calc(100% + 4px)', right: 0, zIndex: 5, minWidth: 130, border: `1px solid ${C.border}`, borderRadius: 5, background: C.panel4, boxShadow: '0 8px 24px rgba(0,0,0,.4)', overflow: 'hidden' }}>
+                    {PERIODS.map((p) => (
+                      <button key={p} onClick={() => { setPeriod(p); setPeriodOpen(false) }} style={{ display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer', background: p === period ? '#2f2d2b' : 'transparent', border: 'none', color: p === period ? C.text : C.muted2, padding: '8px 11px', ...mono({ fontSize: 10.5, letterSpacing: '.04em' }) }}>{p}</button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <span style={{ width: 24, height: 24, borderRadius: '50%', background: '#2f2d2b', border: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', ...mono({ fontSize: 9.5, color: '#c2bcb3' }) }}>MR</span>
+            </div>
+            {renderMain()}
+          </div>
+        </div>
+      </div>
+
+      {/* toast */}
+      {toast && (
+        <div style={{ position: 'absolute', bottom: 16, right: 16, zIndex: 10, display: 'flex', alignItems: 'center', gap: 9, background: C.panel4, border: `1px solid ${C.border}`, borderLeft: `2px solid ${C.rust}`, borderRadius: 6, padding: '10px 14px', boxShadow: '0 10px 30px rgba(0,0,0,.45)', ...mono({ fontSize: 11, letterSpacing: '.02em', color: C.text }) }}>
+          <span style={{ width: 6, height: 6, borderRadius: '50%', background: C.green, flex: 'none' }} />{toast}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* Primary + secondary CTA button (rendered as Link) */
+function CTA({ href, children, variant = 'primary' }: { href: string; children: React.ReactNode; variant?: 'primary' | 'ghost' }) {
+  const base: React.CSSProperties = {
+    fontFamily: MONO, fontSize: 12.5, letterSpacing: '.04em', borderRadius: 6, padding: '13px 20px',
+    display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', transition: 'all .18s ease', whiteSpace: 'nowrap',
+  }
+  const style: React.CSSProperties = variant === 'primary'
+    ? { ...base, fontWeight: 500, color: '#f8f3ec', background: C.rust, border: '1px solid rgba(255,255,255,.2)' }
+    : { ...base, color: C.text2, background: 'transparent', border: `1px solid ${C.border}` }
+  return (
+    <Link
+      href={href}
+      style={style}
+      onMouseEnter={(e) => { if (variant === 'primary') e.currentTarget.style.background = C.rustHover; else e.currentTarget.style.borderColor = '#5a5852' }}
+      onMouseLeave={(e) => { if (variant === 'primary') e.currentTarget.style.background = C.rust; else e.currentTarget.style.borderColor = C.border }}
     >
       {children}
-    </motion.div>
+    </Link>
+  )
+}
+
+/* ── Workflow graph data ── */
+const NODES = [
+  { num: '01', label: 'NEW LEAD', kind: 'TRIGGER', meta: '11:02 AM' },
+  { num: '02', label: 'AI QUALIFIES', kind: 'AI ACTION', meta: '0.4s' },
+  { num: '03', label: 'FOLLOW-UP', kind: 'AUTOMATION', meta: '6 SENT' },
+  { num: '04', label: 'BOOKING', kind: 'USER ACTION', meta: 'TUE 3:30' },
+  { num: '05', label: 'CUSTOMER', kind: 'COMPLETED', meta: 'ONBOARDED' },
+  { num: '06', label: 'INVOICE', kind: 'AUTOMATION', meta: '#1109' },
+  { num: '07', label: 'REVENUE', kind: 'COMPLETED', meta: '$2,150' },
+]
+const STATUS = [
+  'LEAD CAPTURED / WEBSITE FORM',
+  'AI PROCESSING / SCORING INTENT',
+  'AI ACTION COMPLETE / FOLLOW-UP SENT',
+  'BOOKING CONFIRMED / TUE 3:30 PM',
+  'CUSTOMER ACTIVE / ACCOUNT OPEN',
+  'INVOICE ISSUED / AWAITING PAYMENT',
+  'PAYMENT SETTLED / WORKFLOW COMPLETE',
+]
+type RoleCard = { initials: string; name: string; role: string }
+const TOP: Record<number, RoleCard> = { 0: { initials: 'OW', name: 'Owner', role: 'NORTHLINE' }, 3: { initials: 'TS', name: 'Theo S.', role: 'SALES' } }
+const BOT: Record<number, RoleCard> = { 1: { initials: 'AI', name: 'Flowly AI', role: 'AUTOMATION' }, 4: { initials: 'DW', name: 'Dana W.', role: 'CUSTOMER' }, 6: { initials: 'PL', name: 'Priya L.', role: 'OPS / FINANCE' } }
+
+function WorkflowGraph() {
+  const [active, setActive] = useState(2)
+  const [paused, setPaused] = useState(false)
+  const accent = C.rustHover
+
+  useEffect(() => {
+    if (paused) return
+    const t = setInterval(() => setActive((a) => (a + 1) % NODES.length), 2400)
+    return () => clearInterval(t)
+  }, [paused])
+
+  const roleCard = (r: RoleCard) => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 9, border: `1px solid ${C.border}`, borderRadius: 5, padding: '8px 10px', background: C.panel }}>
+      <span style={{ width: 24, height: 24, borderRadius: '50%', background: '#2f2d2b', border: '1px solid #45433e', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: MONO, fontSize: 9.5, color: '#c2bcb3', flex: 'none' }}>{r.initials}</span>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontSize: 11.5, fontWeight: 500, color: '#e6e1d9' }}>{r.name}</div>
+        <div style={{ fontFamily: MONO, fontSize: 9.5, letterSpacing: '.06em', color: C.dim }}>{r.role}</div>
+      </div>
+    </div>
+  )
+
+  return (
+    <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, background: C.panel3, padding: '26px 26px 22px', overflowX: 'auto' }} onMouseLeave={() => setPaused(false)}>
+      <div style={{ minWidth: 1140 }}>
+        {/* top role row */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 14, marginBottom: 16 }}>
+          {NODES.map((_, i) => (
+            <div key={i} style={{ minHeight: 56 }}>
+              {TOP[i] && (
+                <>
+                  {roleCard(TOP[i])}
+                  <div style={{ height: 14, width: 1, background: C.border, margin: '0 auto' }} />
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* node row */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 14, alignItems: 'stretch' }}>
+          {NODES.map((n, i) => {
+            const isDone = i < active, on = i === active
+            const border = on ? 'rgba(201,96,58,.6)' : isDone ? '#45433e' : '#32302d'
+            const bg = on ? '#262321' : C.panel
+            const fg = on ? '#f4efe7' : isDone ? '#ded8cf' : '#8d887f'
+            const kindFg = on ? accent : isDone ? C.green : C.dim
+            const dot = on ? accent : isDone ? C.green : C.border
+            const line = i === 6 ? 'transparent' : isDone ? '#4a4843' : on ? accent : C.border2
+            return (
+              <div key={i} onMouseEnter={() => { setActive(i); setPaused(true) }} style={{ position: 'relative', border: `1px solid ${border}`, borderRadius: 6, background: bg, padding: '13px 12px 14px', cursor: 'default', transition: 'all .3s ease' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+                  <span style={{ fontFamily: MONO, fontSize: 9.5, letterSpacing: '.1em', color: C.dim }}>{n.num}</span>
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: dot, transition: 'background .3s ease' }} />
+                </div>
+                <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '.04em', color: fg, lineHeight: 1.35 }}>{n.label}</div>
+                <div style={{ fontFamily: MONO, fontSize: 9.5, letterSpacing: '.06em', color: kindFg, marginTop: 12 }}>{n.kind}</div>
+                <div style={{ fontFamily: MONO, fontSize: 9.5, color: '#5f5b55', marginTop: 5 }}>{n.meta}</div>
+                <div style={{ position: 'absolute', top: '50%', right: -15, width: 14, height: 1, background: line }} />
+                <div style={{ position: 'absolute', top: '50%', right: -15, width: 4, height: 4, borderTop: `1px solid ${line}`, borderRight: `1px solid ${line}`, transform: 'translate(9px,-2.5px) rotate(45deg)' }} />
+              </div>
+            )
+          })}
+        </div>
+
+        {/* bottom role row */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 14, marginTop: 16 }}>
+          {NODES.map((_, i) => (
+            <div key={i} style={{ minHeight: 52 }}>
+              {BOT[i] && (
+                <>
+                  <div style={{ height: 14, width: 1, background: C.border, margin: '0 auto' }} />
+                  {roleCard(BOT[i])}
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* legend + status */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 26, marginTop: 24, paddingTop: 16, borderTop: `1px solid ${C.border2}`, fontFamily: MONO, fontSize: 10, letterSpacing: '.08em', color: C.dim }}>
+          <span style={{ color: accent }}>● {STATUS[active]}</span>
+          <span style={{ flex: 1 }} />
+          <span>COMPLETED</span><span style={{ width: 16, height: 1, background: '#4a4843' }} />
+          <span>IN PROGRESS</span><span style={{ width: 16, height: 1, background: C.rust }} />
+          <span>PENDING</span><span style={{ width: 16, height: 1, background: C.border2 }} />
+        </div>
+      </div>
+    </div>
   )
 }
 
 export default function LandingPage() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [yearly, setYearly] = useState(false)
-
   return (
-    <div dir="ltr" className="relative min-h-screen overflow-x-hidden" style={{ background: C.bg, color: C.text, fontFamily: "'Inter', sans-serif" }}>
-      {/* ════ ATMOSPHERE (dot grid + drifting glow blobs) ════ */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: 'radial-gradient(rgba(255,255,255,.05) 1px, transparent 1.2px)',
-            backgroundSize: '30px 30px',
-            WebkitMaskImage: 'radial-gradient(ellipse 1200px 800px at 50% 0%, rgba(0,0,0,.8), transparent 75%)',
-            maskImage: 'radial-gradient(ellipse 1200px 800px at 50% 0%, rgba(0,0,0,.8), transparent 75%)',
-          }}
-        />
-        <div className="animate-fl-drift1 absolute" style={{ top: -260, left: 170, width: 1100, height: 560, background: 'radial-gradient(ellipse at center, rgba(124,92,252,.16), transparent 65%)', filter: 'blur(70px)' }} />
-        <div className="animate-fl-drift2 absolute" style={{ top: 120, left: -320, width: 900, height: 700, background: 'radial-gradient(ellipse at center, rgba(91,141,239,.12), transparent 65%)', filter: 'blur(80px)' }} />
-        <div className="animate-fl-drift3 absolute" style={{ top: 1350, right: -280, width: 950, height: 750, background: 'radial-gradient(ellipse at center, rgba(124,92,252,.09), transparent 65%)', filter: 'blur(80px)' }} />
-        <div className="absolute" style={{ top: 0, left: 0, right: 0, height: 420, background: 'radial-gradient(ellipse 800px 300px at 50% 0%, rgba(91,141,239,.10), transparent 70%)' }} />
-      </div>
+    <div style={{ background: C.bg, color: C.text, fontFamily: 'Archivo, Helvetica, sans-serif', minHeight: '100vh', overflowX: 'hidden' }}>
+      {/* ── HEADER ── */}
+      <header style={{ position: 'sticky', top: 0, zIndex: 30, background: C.bg, borderBottom: `1px solid ${C.border}` }}>
+        <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-6 px-5 lg:gap-11 lg:px-10">
+          <Link href="/" className="flex items-center gap-2.5">
+            <img src="/flowly-mark-cream.png" alt="Flowly" style={{ height: 19, width: 'auto', display: 'block' }} />
+            <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: '.14em' }}>FLOWLY</span>
+          </Link>
+          <nav className="hidden items-center gap-8 md:flex" style={mono({ fontSize: 11.5, letterSpacing: '.06em', color: C.muted2 })}>
+            <a href="#product" style={{ color: C.muted2 }}>PRODUCT</a>
+            <a href="#solutions" style={{ color: C.muted2 }}>SOLUTIONS</a>
+            <a href="#pricing" style={{ color: C.muted2 }}>PRICING</a>
+            <a href="#resources" style={{ color: C.muted2 }}>RESOURCES</a>
+          </nav>
+          <div style={{ flex: 1 }} />
+          <div className="hidden items-center gap-1.5 lg:flex" style={mono({ fontSize: 10.5, color: C.dim, border: `1px solid ${C.border}`, borderRadius: 4, padding: '5px 9px' })}>⌘ K<span style={{ letterSpacing: '.06em' }}>SEARCH</span></div>
+          <Link href={R.login} className="hidden sm:inline" style={mono({ fontSize: 11.5, letterSpacing: '.06em', color: C.muted2 })}>LOG IN</Link>
+          <CTA href={R.signup}>GET STARTED</CTA>
+        </div>
+      </header>
 
-      <div className="relative z-10">
-        {/* ════ NAV ════ */}
-        <nav className="sticky top-0 z-50 border-b backdrop-blur-xl" style={{ borderColor: C.border, background: 'rgba(0,0,0,.8)' }}>
-          <div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 py-4 lg:px-14">
-            <div className="flex items-center gap-8">
-              <Link href="/" className="flex items-center gap-2.5">
-                <Logo className="h-7 w-7" />
-                <span className="font-syne text-[17px] font-bold" style={{ color: C.text }}>Flowly</span>
-              </Link>
-              <div className="hidden items-center gap-7 text-[13px] md:flex" style={{ color: C.sub }}>
-                {NAV.map((n) => (
-                  <a key={n.label} href={n.href} className="transition-colors hover:text-white">{n.label}</a>
-                ))}
-              </div>
-            </div>
-            <div className="hidden items-center gap-4 md:flex">
-              <Link href="/login" className="text-[13px] transition-colors hover:text-white" style={{ color: C.sub }}>Log in</Link>
-              <Link href="/demo" className="rounded-lg border px-4 py-2 text-[13px] font-medium transition-colors hover:text-white" style={{ borderColor: '#2A2A2A', color: C.text }}>Book demo</Link>
-              <Link href="/signup" className="rounded-lg px-4 py-2 text-[13px] font-semibold transition hover:opacity-90" style={{ background: C.primary, color: '#04070F', boxShadow: '0 0 20px rgba(91,141,239,.25)' }}>Get started →</Link>
-            </div>
-            <button className="flex h-10 w-10 items-center justify-center md:hidden" style={{ color: C.sub }} onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>
-              {menuOpen ? <X size={22} /> : <Menu size={22} />}
-            </button>
+      {/* ── HERO ── */}
+      <section className="mx-auto max-w-[1280px] px-5 lg:px-10">
+        <div className="grid grid-cols-1 gap-6 pt-16 lg:grid-cols-12 lg:gap-6 lg:pt-[104px]">
+          <div className="lg:col-span-8">
+            <h1 className="text-[46px] leading-[0.96] sm:text-[64px] lg:text-[86px] lg:leading-[.94]" style={{ margin: 0, fontWeight: 700, letterSpacing: '-.04em', textWrap: 'balance' }}>
+              Run your business.<br /><span style={{ color: '#a49d94' }}>Let Flowly handle the flow.</span>
+            </h1>
           </div>
-          {menuOpen && (
-            <div className="space-y-2 border-t px-5 py-4 md:hidden" style={{ borderColor: C.border, background: '#000' }}>
-              {NAV.map((n) => (
-                <a key={n.label} href={n.href} onClick={() => setMenuOpen(false)} className="block py-2 text-sm" style={{ color: C.sub }}>{n.label}</a>
-              ))}
-              <Link href="/login" onClick={() => setMenuOpen(false)} className="block py-2 text-sm" style={{ color: C.sub }}>Log in</Link>
-              <Link href="/demo" onClick={() => setMenuOpen(false)} className="block rounded-lg border py-2.5 text-center text-sm font-medium" style={{ borderColor: '#2A2A2A', color: C.text }}>Book demo</Link>
-              <Link href="/signup" onClick={() => setMenuOpen(false)} className="block rounded-lg py-2.5 text-center text-sm font-semibold" style={{ background: C.primary, color: '#04070F' }}>Get started →</Link>
+          <div className="self-end pb-2 lg:col-span-4 lg:col-start-9">
+            <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: C.muted }}>Flowly brings leads, customers, bookings, tasks, invoices, and follow-ups into one intelligent workspace.</p>
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <CTA href={R.signup}>START WITH FLOWLY →</CTA>
             </div>
-          )}
-        </nav>
-
-        {/* ════ HERO ════ */}
-        <section className="relative overflow-hidden border-b" style={{ borderColor: C.border }}>
-          <div className="absolute inset-x-0 top-0 h-px" style={{ background: 'linear-gradient(90deg,transparent,rgba(91,141,239,.6) 30%,rgba(124,92,252,.6) 70%,transparent)' }} />
-          <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-5 py-20 lg:grid-cols-[1fr_1.1fr] lg:px-14 lg:py-24">
-            {/* left */}
-            <div>
-              <motion.h1 initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.8, ease: EASE }} className="font-syne text-[42px] font-bold leading-[1.05] tracking-[-.015em] sm:text-[54px] lg:text-[62px]">
-                The AI employee that runs your front desk.
-              </motion.h1>
-              <motion.p initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.12 }} className="mt-6 max-w-[480px] text-[17px] leading-[1.65]" style={{ color: C.sub }}>
-                Flowly answers customers, fills your calendar, chases invoices, and reports the revenue it recovered — every single day.
-              </motion.p>
-              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.22 }} className="mt-9 flex flex-wrap gap-3">
-                <Link href="/signup" className="rounded-lg px-6 py-3 text-[14px] font-semibold transition hover:opacity-90" style={{ background: C.primary, color: '#04070F', boxShadow: '0 0 30px rgba(91,141,239,.3)' }}>Start free trial</Link>
-                <Link href="/demo" className="rounded-lg border px-6 py-3 text-[14px] font-medium transition-colors hover:text-white" style={{ borderColor: '#2A2A2A', color: C.text }}>Watch 2-min demo</Link>
-              </motion.div>
-              <div className="mt-10 flex flex-wrap gap-9 border-t pt-7" style={{ borderColor: C.border }}>
-                {[
-                  ['4,200+', 'businesses', C.text],
-                  ['1.8M', 'bookings handled', C.text],
-                  ['$46M', 'revenue recovered', C.green],
-                  ['< 8s', 'median reply time', C.text],
-                ].map(([v, l, col]) => (
-                  <div key={l}>
-                    <div className="font-syne text-[24px] font-bold" style={{ color: col }}>{v}</div>
-                    <div className="mt-0.5 text-[12px]" style={{ color: C.subDim }}>{l}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            {/* right — dashboard mockup */}
-            <motion.div initial={{ opacity: 0, y: 30, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.9, ease: EASE, delay: 0.15 }} className="relative">
-              <div className="overflow-hidden rounded-2xl border" style={{ background: '#0A0A0A', borderColor: C.border3, boxShadow: '0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(91,141,239,.08)' }}>
-                <div className="flex items-center gap-2 border-b px-3.5 py-3" style={{ borderColor: C.border }}>
-                  {[0, 1, 2].map((i) => <span key={i} className="h-2.5 w-2.5 rounded-full" style={{ background: '#2A2A2A' }} />)}
-                  <span className="ml-3 rounded px-8 py-1 text-[10px]" style={{ color: '#6B6B6B', background: C.cardInner }}>app.flowly.com</span>
-                </div>
-                <div className="flex flex-col gap-3 p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="font-syne text-[14px] font-bold">Business health</span>
-                    <span className="rounded-full px-2.5 py-1 text-[10.5px]" style={{ color: C.green, background: 'rgba(52,211,153,.1)' }}>92 · Excellent</span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2.5">
-                    <div className="rounded-xl border p-3" style={{ background: C.cardInner, borderColor: C.border2 }}><div className="mb-1 text-[10px]" style={{ color: C.subDim }}>MRR pace</div><div className="font-syne text-[18px] font-bold">$38.2k</div><div className="text-[10px]" style={{ color: C.green }}>↑ 9%</div></div>
-                    <div className="rounded-xl border p-3" style={{ background: C.cardInner, borderColor: C.border2 }}><div className="mb-1 text-[10px]" style={{ color: C.subDim }}>This week</div><div className="font-syne text-[18px] font-bold">86 bookings</div><div className="text-[10px]" style={{ color: C.subDim }}>31 by AI</div></div>
-                    <div className="rounded-xl border p-3" style={{ background: '#14121F', borderColor: '#26263A' }}><div className="mb-1 text-[10px]" style={{ color: C.purpleSoft }}>Recovered</div><div className="font-syne text-[18px] font-bold" style={{ color: C.purpleSoft }}>$1,240</div><div className="text-[10px]" style={{ color: C.subDim }}>this week</div></div>
-                  </div>
-                  <div className="rounded-xl border p-3.5" style={{ background: C.cardInner, borderColor: C.border2 }}>
-                    <div className="mb-2.5 text-[11px] font-semibold">Revenue · 30 days</div>
-                    <div className="flex h-16 items-end gap-[3px]">
-                      {[30, 44, 38, 52, 41, 58, 47, 63, 55, 69, 61, 74, 66, 82, 71, 88, 79, 96].map((h, i) => (
-                        <div key={i} className="flex-1 rounded-sm" style={{ height: `${h}%`, background: i > 15 ? C.primary : i > 12 ? '#4D79D6' : i > 9 ? '#33497C' : i > 6 ? '#2A3E68' : '#1E2A45', boxShadow: i === 17 ? '0 0 12px rgba(91,141,239,.5)' : undefined }} />
-                      ))}
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    <div className="flex flex-col gap-2 rounded-xl border p-3" style={{ background: C.cardInner, borderColor: C.border2 }}>
-                      <span className="text-[11px] font-semibold">Today</span>
-                      {[['SM', '9:30 · Sarah M.', 'confirmed', C.green, '#26324D', C.primarySoft], ['JT', '10:15 · James T.', 'confirmed', C.green, '#2D2646', C.purpleSoft], ['LP', '11:00 · Lena P.', 'reminding…', C.orange, '#3A2A20', '#FDBA74']].map(([in_, t, s, sc, bg, fg]) => (
-                        <div key={t} className="flex items-center gap-2 text-[11px]">
-                          <span className="flex h-5 w-5 items-center justify-center rounded-full text-[8.5px] font-semibold" style={{ background: bg, color: fg }}>{in_}</span>
-                          <span>{t}</span><span className="ml-auto text-[9.5px]" style={{ color: sc }}>{s}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="flex flex-col gap-2 rounded-xl border p-3" style={{ background: 'linear-gradient(160deg,#14121F,#0E0E14)', borderColor: '#26263A' }}>
-                      <div className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full" style={{ background: C.purple, boxShadow: `0 0 8px ${C.purple}` }} /><span className="text-[11px] font-semibold" style={{ color: '#D6CCFF' }}>Flowly suggests</span></div>
-                      <div className="text-[11px] leading-[1.55]" style={{ color: '#B9B3D6' }}>8 customers haven&apos;t rebooked in 60 days. Send a win-back offer? Est. <span className="font-semibold" style={{ color: C.green }}>+$920</span></div>
-                      <div className="mt-auto flex gap-1.5">
-                        <span className="rounded-md px-2.5 py-1 text-[10px] font-semibold" style={{ background: C.purple, color: '#0E0A1F' }}>Send it</span>
-                        <span className="rounded-md border px-2.5 py-1 text-[10px]" style={{ borderColor: '#26263A', color: C.subDim }}>Later</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="absolute -right-2 -top-3 flex items-center gap-2 rounded-xl border px-3.5 py-2.5" style={{ background: '#0E0E0F', borderColor: '#26263A', boxShadow: '0 12px 40px rgba(0,0,0,.5)' }}>
-                <span className="h-1.5 w-1.5 rounded-full" style={{ background: C.green }} /><span className="text-[11px]">New booking · 2:14 AM · <strong>$85</strong></span>
-              </div>
-            </motion.div>
+            <div className="mt-5" style={mono({ fontSize: 10.5, letterSpacing: '.08em', color: C.dim, lineHeight: 1.9 })}>BUILT FOR SMALL TEAMS / ZERO COMPLEXITY /<br />ONE WORKSPACE</div>
           </div>
-        </section>
-
-        {/* ════ LOGO BAR ════ */}
-        <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-4 border-b px-5 py-9" style={{ borderColor: C.border }}>
-          <span className="text-[11px] font-normal tracking-[.08em]" style={{ color: '#6B6B6B' }}>POWERING</span>
-          {['Lumen Dental', 'Fade Room', 'CorePoint Gym', 'Casa Nora', 'VeloWash', 'Bloom Studio', 'TutorLane'].map((n) => (
-            <span key={n} className="font-syne text-[14px] font-semibold" style={{ color: '#3E3E3E' }}>{n}</span>
-          ))}
         </div>
 
-        {/* ════ PROBLEM / SOLUTION LEDGER ════ */}
-        <section className="border-b px-5 py-24 lg:px-14" style={{ borderColor: C.border }}>
-          <div className="mx-auto max-w-[1240px]">
-            <Reveal>
-              <div className="mb-3.5 text-[12px]" style={{ fontFamily: MONO, color: C.primary }}>THE LEAK → THE FIX</div>
-              <h2 className="mb-14 max-w-[720px] font-syne text-[32px] font-bold tracking-[-.01em] sm:text-[44px]">Your business leaks revenue in five places. Flowly plugs all of them.</h2>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <div className="overflow-hidden rounded-2xl border" style={{ borderColor: C.border2 }}>
-                <div className="grid grid-cols-2 border-b" style={{ background: C.card, borderColor: C.border }}>
-                  <div className="px-5 py-3.5 text-[11px] tracking-[.08em] sm:px-7" style={{ color: C.red }}>WITHOUT FLOWLY</div>
-                  <div className="border-l px-5 py-3.5 text-[11px] tracking-[.08em] sm:px-7" style={{ color: C.green, borderColor: C.border }}>WITH FLOWLY</div>
-                </div>
-                {[
-                  ['Calls go to voicemail during appointments', 'Every call answered in seconds, 24/7'],
-                  ['Leads cool off before you reply', 'Instant follow-up, three slots proposed'],
-                  ['No-shows eat 10% of the week', 'Smart reminders + easy rescheduling, −52%'],
-                  ['Invoices paid whenever, chased never', 'Polite, persistent nudges until paid'],
-                  ['Regulars quietly drift away', 'Win-back offers before they’re gone'],
-                ].map(([a, b], i, arr) => (
-                  <div key={a} className={`grid grid-cols-2 ${i < arr.length - 1 ? 'border-b' : ''}`} style={{ borderColor: C.border }}>
-                    <div className="px-5 py-5 text-[13px] sm:px-7 sm:text-[14px]" style={{ color: C.sub }}>{a}</div>
-                    <div className="border-l px-5 py-5 text-[13px] sm:px-7 sm:text-[14px]" style={{ borderColor: C.border }}>{b}</div>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
-          </div>
-        </section>
+        {/* interactive demo dashboard */}
+        <DemoDashboard />
+      </section>
 
-        {/* ════ BENTO SHOWCASE ════ */}
-        <section id="product" className="border-b px-5 py-24 lg:px-14" style={{ borderColor: C.border }}>
-          <div className="mx-auto max-w-[1240px]">
-            <Reveal className="mb-14 text-center">
-              <div className="mb-3.5 text-[12px]" style={{ fontFamily: MONO, color: C.primary }}>ONE SYSTEM</div>
-              <h2 className="font-syne text-[32px] font-bold tracking-[-.01em] sm:text-[44px]">Everything your front desk does. In one place.</h2>
-            </Reveal>
-            <div className="grid gap-4 md:grid-cols-3">
-              {/* AI Assistant (wide) */}
-              <Reveal className="md:col-span-2">
-                <div className="flex h-full flex-col gap-6 rounded-2xl border p-6 sm:flex-row" style={{ background: C.card, borderColor: C.border2 }}>
-                  <div className="sm:w-56 sm:flex-none">
-                    <div className="mb-2 font-syne text-[18px] font-bold">AI Assistant</div>
-                    <p className="text-[13px] leading-[1.6]" style={{ color: C.sub }}>Ask anything about your business in plain English. Get answers, then actions.</p>
-                  </div>
-                  <div className="flex flex-1 flex-col gap-2.5 rounded-xl border p-4" style={{ background: C.cardInner, borderColor: C.border2 }}>
-                    <div className="max-w-[70%] self-end rounded-[10px_10px_2px_10px] px-3 py-2 text-[12px]" style={{ background: '#1E2A45' }}>How was July vs June?</div>
-                    <div className="max-w-[85%] self-start rounded-[10px_10px_10px_2px] border px-3 py-2 text-[12px]" style={{ background: '#14121F', borderColor: '#26263A', color: '#C9C3E6' }}>July revenue was <strong style={{ color: C.text }}>$41,230</strong> — up 14%. Rebookings drove it. Want me to repeat July&apos;s reminder cadence for August?</div>
-                    <div className="flex gap-1.5 self-start">
-                      <span className="rounded-md px-3 py-1 text-[11px] font-semibold" style={{ background: C.purple, color: '#0E0A1F' }}>Yes, do it</span>
-                      <span className="rounded-md border px-3 py-1 text-[11px]" style={{ borderColor: '#26263A', color: C.subDim }}>Show breakdown</span>
+      {/* ── SOLUTIONS / WORKFLOW ── */}
+      <section id="solutions" className="mx-auto max-w-[1280px] px-5 py-24 lg:px-10 lg:pb-24 lg:pt-[104px]">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-4">
+          <h2 className="text-[32px] sm:text-[44px]" style={{ margin: 0, fontWeight: 700, letterSpacing: '-.035em' }}>From first message to money in.</h2>
+          <span style={mono({ fontSize: 10.5, letterSpacing: '.1em', color: C.dim })}>WORKFLOW / LIVE VIEW</span>
+        </div>
+        <p style={{ margin: '0 0 40px', fontSize: 15.5, color: C.muted, maxWidth: '60ch' }}>One graph runs the whole business: Flowly triggers on real events, decides what happens next, and hands each step to the right person.</p>
+        <WorkflowGraph />
+      </section>
+
+      {/* ── PRODUCT / CORE CAPABILITIES ── */}
+      <section id="product" style={{ borderTop: `1px solid ${C.border}` }}>
+        <div className="mx-auto max-w-[1280px] px-5 lg:px-10">
+          <div className="grid grid-cols-1 gap-6 pt-16 lg:grid-cols-12 lg:pb-6 lg:pt-20">
+            <div className="lg:col-span-5">
+              <div style={mono({ fontSize: 11, letterSpacing: '.14em', color: C.rustDim, marginBottom: 22 })}>CORE CAPABILITIES / 02</div>
+              <h2 className="text-[32px] sm:text-[44px]" style={{ margin: 0, lineHeight: 1.02, fontWeight: 700, letterSpacing: '-.035em' }}>Four moves. Nothing decorative.</h2>
+            </div>
+            <div className="self-end lg:col-span-5 lg:col-start-8">
+              <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.6, color: C.muted }}>Every capability ships as working surface area — not a promise. Below each one is the exact fragment of Flowly that does the job.</p>
+            </div>
+          </div>
+
+          <div style={{ borderTop: `1px solid ${C.border}` }}>
+            {[
+              {
+                n: '01', title: 'Capture', desc: 'Capture leads from forms, messages, calls, and other channels — deduplicated and attributed on arrival.',
+                panel: (
+                  <div style={{ border: `1px solid ${C.border}`, borderRadius: 6, background: C.panel }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 13px', borderBottom: `1px solid ${C.border2}`, ...mono({ fontSize: 10, letterSpacing: '.08em', color: C.dim }) }}><span>INBOX / SOURCES</span><span>34 NEW</span></div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 1, background: C.border2 }}>
+                      {[['Website form', '18'], ['Missed calls', '7'], ['Instagram DM', '6'], ['Referrals', '3']].map(([src, c]) => (
+                        <div key={src} style={{ background: C.panel, padding: '11px 13px', ...mono({ fontSize: 11, color: C.text2 }), display: 'flex', justifyContent: 'space-between' }}><span>{src}</span><span style={{ color: C.dim }}>{c}</span></div>
+                      ))}
                     </div>
                   </div>
-                </div>
-              </Reveal>
-              {/* CRM */}
-              <Reveal delay={0.05}>
-                <div className="flex h-full flex-col rounded-2xl border p-6" style={{ background: C.card, borderColor: C.border2 }}>
-                  <div className="mb-2 font-syne text-[18px] font-bold">CRM</div>
-                  <p className="mb-3.5 text-[13px] leading-[1.6]" style={{ color: C.sub }}>Every customer, visit, and dollar — auto-maintained.</p>
-                  <div className="flex flex-col gap-2 rounded-xl border p-3 text-[11px]" style={{ background: C.cardInner, borderColor: C.border2 }}>
-                    {[['SM', 'Sarah Mitchell', '$1,840 LTV', C.green, '#26324D', C.primarySoft], ['JT', 'James Torres', '$960 LTV', C.green, '#2D2646', C.purpleSoft], ['LP', 'Lena Park', 'at risk', C.orange, '#3A2A20', '#FDBA74']].map(([in_, n, v, vc, bg, fg]) => (
-                      <div key={n} className="flex justify-between">
-                        <span className="flex items-center gap-2"><span className="flex h-[18px] w-[18px] items-center justify-center rounded-full text-[8px] font-semibold" style={{ background: bg, color: fg }}>{in_}</span>{n}</span>
-                        <span style={{ color: vc }}>{v}</span>
+                ),
+              },
+              {
+                n: '02', title: 'Understand', desc: 'Flowly analyzes customer activity and identifies opportunities — with the reasoning shown, not hidden.',
+                panel: (
+                  <div style={{ border: `1px solid ${C.border}`, borderRadius: 6, background: C.panel }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 13px', borderBottom: `1px solid ${C.border2}`, ...mono({ fontSize: 10, letterSpacing: '.08em', color: C.dim }) }}><span>LEAD SCORE / D. WHITLOCK</span><span style={{ color: C.green }}>HIGH INTENT</span></div>
+                    <div style={{ padding: 13 }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 9, ...mono({ fontSize: 10.5, color: C.muted2 }) }}>
+                        {[['QUOTE VIEWED 3×', '82%', C.rust], ['REPLY SPEED', '64%', '#7f7a72'], ['BUDGET FIT', '48%', '#7f7a72']].map(([l, w, col]) => (
+                          <div key={l} style={{ display: 'flex', alignItems: 'center', gap: 10 }}><span style={{ width: 112 }}>{l}</span><span style={{ flex: 1, height: 3, background: C.border2, borderRadius: 2 }}><span style={{ display: 'block', height: 3, width: w as string, background: col as string, borderRadius: 2 }} /></span></div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                </div>
-              </Reveal>
-              {/* Calendar */}
-              <Reveal delay={0.1}>
-                <div className="flex h-full flex-col rounded-2xl border p-6" style={{ background: C.card, borderColor: C.border2 }}>
-                  <div className="mb-2 font-syne text-[18px] font-bold">Calendar</div>
-                  <p className="mb-3.5 text-[13px] leading-[1.6]" style={{ color: C.sub }}>Fills itself. Gaps get offered to the waitlist.</p>
-                  <div className="flex flex-col gap-1.5 text-[11px]">
-                    <div className="flex items-center gap-2"><span className="w-9" style={{ color: '#6B6B6B' }}>9:30</span><span className="flex-1 rounded border-l-2 px-2.5 py-1.5" style={{ background: '#1E2A45', borderColor: C.primary }}>Sarah M. · Color &amp; cut</span></div>
-                    <div className="flex items-center gap-2"><span className="w-9" style={{ color: '#6B6B6B' }}>10:15</span><span className="flex-1 rounded border-l-2 px-2.5 py-1.5" style={{ background: '#2D2646', borderColor: C.purple }}>James T. · Beard trim</span></div>
-                    <div className="flex items-center gap-2"><span className="w-9" style={{ color: '#6B6B6B' }}>11:00</span><span className="flex-1 rounded border border-dashed px-2.5 py-1.5" style={{ background: C.cardInner, borderColor: '#26263A', color: '#7A7A9A' }}>Gap · offered to 4 waitlisted</span></div>
-                  </div>
-                </div>
-              </Reveal>
-              {/* Invoices */}
-              <Reveal delay={0.05}>
-                <div className="flex h-full flex-col rounded-2xl border p-6" style={{ background: C.card, borderColor: C.border2 }}>
-                  <div className="mb-2 font-syne text-[18px] font-bold">Invoices</div>
-                  <p className="mb-3.5 text-[13px] leading-[1.6]" style={{ color: C.sub }}>Created in one sentence, chased until paid.</p>
-                  <div className="flex flex-col gap-2 rounded-xl border p-3 text-[11px]" style={{ background: C.cardInner, borderColor: C.border2 }}>
-                    <div className="flex justify-between"><span>#1042 · Amara K.</span><span style={{ color: C.green }}>Paid</span></div>
-                    <div className="flex justify-between"><span>#1043 · Diego R.</span><span style={{ color: C.orange }}>Reminder sent</span></div>
-                    <div className="flex justify-between"><span>#1044 · Noor A.</span><span style={{ color: C.subDim }}>Due Fri</span></div>
-                  </div>
-                </div>
-              </Reveal>
-              {/* Analytics (wide) */}
-              <Reveal delay={0.1} className="md:col-span-2">
-                <div className="flex h-full flex-col gap-6 rounded-2xl border p-6 sm:flex-row" style={{ background: 'linear-gradient(160deg,#0E1220,#0A0A0A)', borderColor: '#1E2A45' }}>
-                  <div className="sm:w-56 sm:flex-none">
-                    <div className="mb-2 font-syne text-[18px] font-bold">Analytics &amp; revenue</div>
-                    <p className="text-[13px] leading-[1.6]" style={{ color: C.sub }}>Not charts for charts&apos; sake — a weekly answer to &ldquo;is my business growing, and why?&rdquo;</p>
-                  </div>
-                  <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-3">
-                    {[['Repeat rate', '68%', '↑ 6 pts since AI follow-ups', C.green, C.text], ['No-show rate', '4.1%', '↓ from 9.6%', C.green, C.text], ['AI-attributed revenue', '$4,920', 'this month', C.subDim, C.purpleSoft]].map(([l, v, d, dc, vc]) => (
-                      <div key={l} className="rounded-xl border p-4" style={{ background: 'rgba(16,16,16,.6)', borderColor: '#1A2138' }}>
-                        <div className="mb-1.5 text-[10.5px]" style={{ color: C.subDim }}>{l}</div>
-                        <div className="font-syne text-[24px] font-bold" style={{ color: vc }}>{v}</div>
-                        <div className="mt-1 text-[10.5px]" style={{ color: dc }}>{d}</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </Reveal>
-            </div>
-          </div>
-        </section>
-
-        {/* ════ INDUSTRIES ════ */}
-        <section id="industries" className="border-b px-5 py-24 lg:px-14" style={{ borderColor: C.border }}>
-          <div className="mx-auto grid max-w-[1240px] gap-12 lg:grid-cols-[300px_1fr]">
-            <Reveal>
-              <div className="mb-3.5 text-[12px]" style={{ fontFamily: MONO, color: C.primary }}>BUILT FOR YOUR COUNTER</div>
-              <h2 className="font-syne text-[28px] font-bold leading-[1.15] tracking-[-.01em] sm:text-[36px]">Tuned to how your industry actually works.</h2>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                {[
-                  ['Dental clinics', 'Recall reminders, insurance FAQs'],
-                  ['Salons & barbers', 'Rebooking at checkout, waitlists'],
-                  ['Gyms & studios', 'Trials, class fills, churn saves'],
-                  ['Restaurants', 'Reservations, event inquiries'],
-                  ['Medical clinics', 'Intake, scheduling, follow-ups'],
-                  ['Tutors', 'Session packs, parent updates'],
-                  ['Car washes', 'Memberships, detail bookings'],
-                ].map(([t, d]) => (
-                  <div key={t} className="rounded-xl border p-[18px]" style={{ background: C.card, borderColor: C.border2 }}>
-                    <div className="mb-1.5 text-[14px] font-semibold">{t}</div>
-                    <div className="text-[11.5px] leading-[1.5]" style={{ color: C.subDim }}>{d}</div>
-                  </div>
-                ))}
-                <Link href="/signup" className="flex items-center justify-center rounded-xl border border-dashed p-[18px] text-[12.5px] transition-colors hover:text-white" style={{ background: C.card, borderColor: '#26263A', color: C.primarySoft }}>Your business →</Link>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* ════ TESTIMONIALS ════ */}
-        <section id="customers" className="border-b px-5 py-24 lg:px-14" style={{ borderColor: C.border }}>
-          <div className="mx-auto max-w-[1240px]">
-            <Reveal><h2 className="mb-12 text-center font-syne text-[28px] font-bold tracking-[-.01em] sm:text-[36px]">Owners keep the receipts.</h2></Reveal>
-            <div className="grid gap-4 md:grid-cols-3">
-              {[
-                ['“Flowly booked 47 appointments in month one — half of them after hours. That’s revenue we were simply losing before.”', 'DK', 'Dr. Daniel Kim', 'Lumen Dental · Seattle', 'linear-gradient(135deg,#3D5C9E,#5B8DEF)'],
-                ['“No-shows went from a weekly headache to a rounding error. The reminder flow just works — clients actually thank us for it.”', 'TW', 'Tasha Williams', 'Fade Room · Atlanta', 'linear-gradient(135deg,#7C5CFC,#B9A8FF)'],
-                ['“I check the ‘recovered revenue’ number every Friday. It has paid for Flowly ten times over — and I fired my answering service.”', 'RG', 'Rico Gutierrez', 'VeloWash · Phoenix', 'linear-gradient(135deg,#1E3A32,#34D399)'],
-              ].map(([quote, in_, name, meta, grad], i) => (
-                <Reveal key={name} delay={i * 0.08}>
-                  <div className="flex h-full flex-col gap-4 rounded-2xl border p-7" style={{ background: C.card, borderColor: C.border2 }}>
-                    <div className="text-[12px] tracking-[.15em]" style={{ color: C.primary }}>★★★★★</div>
-                    <p className="text-[14.5px] leading-[1.7]" style={{ color: '#C9C9C9' }}>{quote}</p>
-                    <div className="mt-auto flex items-center gap-2.5">
-                      <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full text-[11px] font-semibold text-white" style={{ background: grad }}>{in_}</span>
-                      <div><div className="text-[13px] font-semibold">{name}</div><div className="text-[11.5px]" style={{ color: C.subDim }}>{meta}</div></div>
+                      <div style={{ marginTop: 13, paddingTop: 11, borderTop: `1px solid ${C.border2}`, ...mono({ fontSize: 10, color: C.dim }) }}>WHY / OPENED QUOTE TWICE AFTER HOURS</div>
                     </div>
                   </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ════ PRICING ════ */}
-        <section id="pricing" className="border-b px-5 py-24 lg:px-14" style={{ borderColor: C.border }}>
-          <div className="mx-auto max-w-[1240px]">
-            <Reveal>
-              <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
-                <h2 className="font-syne text-[28px] font-bold tracking-[-.01em] sm:text-[36px]">Pricing that pays for itself.</h2>
-                <div className="inline-flex rounded-lg border p-[3px] text-[12px]" style={{ borderColor: C.border2 }}>
-                  <button onClick={() => setYearly(false)} className="rounded-md px-3.5 py-1.5 font-medium transition" style={!yearly ? { background: C.border2, color: C.text } : { color: C.subDim, background: 'transparent' }}>Monthly</button>
-                  <button onClick={() => setYearly(true)} className="rounded-md px-3.5 py-1.5 font-medium transition" style={yearly ? { background: C.border2, color: C.text } : { color: C.subDim, background: 'transparent' }}>Yearly −20%</button>
-                </div>
-              </div>
-            </Reveal>
-            <div className="mx-auto grid max-w-3xl gap-4 sm:grid-cols-2">
-              {[
-                { name: 'Pro', price: 250, suffix: '/mo', desc: 'For growing businesses', cta: 'Start free', href: '/signup', popular: true },
-                { name: 'Team', price: 400, suffix: '/mo', desc: 'For teams & agencies', cta: 'Start free', href: '/signup', popular: false },
-              ].map((p, i) => {
-                const num = typeof p.price === 'number' ? (yearly ? Math.round(p.price * 0.8) : p.price) : p.price
-                return (
-                  <Reveal key={p.name} delay={i * 0.06}>
-                    <div className="relative h-full rounded-2xl border p-6" style={p.popular ? { background: '#0E1220', borderColor: '#3D5C9E', boxShadow: '0 0 40px rgba(91,141,239,.1)' } : { background: C.card, borderColor: C.border2 }}>
-                      {p.popular && <span className="absolute -top-2.5 left-6 rounded-full px-2.5 py-0.5 text-[10px] font-semibold" style={{ background: C.primary, color: '#04070F' }}>POPULAR</span>}
-                      <div className="mb-2.5 text-[14px] font-semibold">{p.name}</div>
-                      <div className="font-syne text-[32px] font-bold">
-                        {typeof num === 'number' ? '₪' : ''}{num}
-                        {p.suffix && <span className="text-[13px] font-normal" style={{ fontFamily: "'Inter',sans-serif", color: C.subDim }}>{p.suffix}</span>}
-                      </div>
-                      <div className="my-3 text-[12px]" style={{ color: C.subDim }}>{p.desc}</div>
-                      {p.href.startsWith('mailto:') ? (
-                        <a href={p.href} className="block rounded-lg border py-2.5 text-center text-[13px] font-medium transition hover:text-white" style={{ borderColor: '#2A2A2A', color: C.text }}>{p.cta}</a>
-                      ) : (
-                        <Link href={p.href} className="block rounded-lg py-2.5 text-center text-[13px] font-semibold transition hover:opacity-90" style={p.popular ? { background: C.primary, color: '#04070F' } : { border: '1px solid #2A2A2A', color: C.text }}>{p.cta}</Link>
-                      )}
+                ),
+              },
+              {
+                n: '03', title: 'Automate', desc: 'Automate follow-ups, reminders, bookings, and repetitive tasks — with a plain-language rule you can read back.',
+                panel: (
+                  <div style={{ border: `1px solid ${C.border}`, borderRadius: 6, background: C.panel }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 13px', borderBottom: `1px solid ${C.border2}`, ...mono({ fontSize: 10, letterSpacing: '.08em', color: C.dim }) }}><span>FOLLOW-UP ENGINE</span><span style={{ color: C.green }}>● RUNNING</span></div>
+                    <div style={{ padding: 13, ...mono({ fontSize: 11, lineHeight: 1.9, color: C.muted }) }}>
+                      <div>WHEN <span style={{ color: C.text2 }}>lead has no reply in 24h</span></div>
+                      <div>THEN <span style={{ color: '#d8825f' }}>send follow-up #1</span></div>
+                      <div>IF STILL QUIET <span style={{ color: C.text2 }}>assign to Theo</span></div>
+                      <div style={{ marginTop: 11, paddingTop: 10, borderTop: `1px solid ${C.border2}`, color: C.dim }}>LAST RUN 01:58 PM / 6 SENT / 0 FAILED</div>
                     </div>
-                  </Reveal>
-                )
-              })}
+                  </div>
+                ),
+              },
+              {
+                n: '04', title: 'Convert', desc: 'Turn conversations into customers and customers into revenue, with invoices and payment state in the same place.', last: true,
+                panel: (
+                  <div style={{ border: `1px solid ${C.border}`, borderRadius: 6, background: C.panel }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 13px', borderBottom: `1px solid ${C.border2}`, ...mono({ fontSize: 10, letterSpacing: '.08em', color: C.dim }) }}><span>INVOICES / AUGUST</span><span>$18,420</span></div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      {[['#1109', 'Northline retainer', 'PAID', C.green], ['#1110', 'Site build — phase 1', 'DUE 3D', C.rustHover], ['#1111', 'Maple Co. deposit', 'DRAFT', C.muted2]].map(([id, label, tag, tagc], i, arr) => (
+                        <div key={id} style={{ display: 'grid', gridTemplateColumns: '74px minmax(0,1fr) 84px', gap: 10, padding: '10px 13px', borderBottom: i < arr.length - 1 ? `1px solid ${C.border2}` : undefined, ...mono({ fontSize: 11 }) }}><span style={{ color: C.dim }}>{id}</span><span style={{ color: C.text2 }}>{label}</span><span style={{ color: tagc, textAlign: 'right' }}>{tag}</span></div>
+                      ))}
+                    </div>
+                  </div>
+                ),
+              },
+            ].map((row) => (
+              <div key={row.n} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[88px_minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-8" style={{ padding: '34px 0', borderBottom: row.last ? undefined : `1px solid ${C.border2}` }}>
+                <div style={mono({ fontSize: 11, letterSpacing: '.1em', color: C.rustDim })}>{row.n}</div>
+                <div>
+                  <h3 style={{ margin: '0 0 10px', fontSize: 26, fontWeight: 600, letterSpacing: '-.025em' }}>{row.title}</h3>
+                  <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: C.muted, maxWidth: '44ch' }}>{row.desc}</p>
+                </div>
+                {row.panel}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── PRICING / CTA ── */}
+      <section id="pricing" style={{ borderTop: `1px solid ${C.border}` }}>
+        <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-end gap-8 px-5 py-20 lg:grid-cols-12 lg:px-10 lg:py-24">
+          <div className="lg:col-span-7">
+            <h2 className="text-[38px] sm:text-[52px]" style={{ margin: 0, lineHeight: 1, fontWeight: 700, letterSpacing: '-.04em' }}>Less busywork.<br />More business.</h2>
+          </div>
+          <div className="lg:col-span-4 lg:col-start-9">
+            <div style={mono({ fontSize: 10.5, letterSpacing: '.08em', color: C.dim, lineHeight: 1.9, marginBottom: 20 })}>FREE FOR 14 DAYS / NO CARD /<br />SETUP IN ONE AFTERNOON</div>
+            <div className="flex flex-wrap gap-2.5">
+              <CTA href={R.signup}>START WITH FLOWLY →</CTA>
+              <CTA href={R.sales} variant="ghost">TALK TO US</CTA>
+            </div>
+            <div style={mono({ fontSize: 10.5, letterSpacing: '.06em', color: C.dim, marginTop: 14 })}>
+              OR CALL{' '}
+              <a href={R.phone} style={{ color: C.text2 }} onMouseEnter={(e) => (e.currentTarget.style.color = C.rustHover)} onMouseLeave={(e) => (e.currentTarget.style.color = C.text2)}>{PHONE_DISPLAY}</a>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* ════ FINAL CTA ════ */}
-        <section className="relative overflow-hidden px-5 py-28 text-center lg:px-14">
-          <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 120%,rgba(124,92,252,.14),transparent 60%)' }} />
-          <Reveal className="relative">
-            <h2 className="mx-auto max-w-3xl font-syne text-[34px] font-bold tracking-[-.015em] sm:text-[48px]">Your competitors&apos; phones ring after hours too.</h2>
-            <p className="mx-auto mt-4 max-w-xl text-[16px]" style={{ color: C.sub }}>The difference is who answers. Start free — first booking usually lands within 48 hours.</p>
-            <div className="mt-9 flex flex-wrap justify-center gap-3">
-              <Link href="/signup" className="rounded-lg px-7 py-3.5 text-[14px] font-semibold transition hover:opacity-90" style={{ background: C.primary, color: '#04070F', boxShadow: '0 0 30px rgba(91,141,239,.3)' }}>Start free trial</Link>
-              <Link href="/demo" className="rounded-lg border px-7 py-3.5 text-[14px] font-medium transition hover:text-white" style={{ borderColor: '#2A2A2A', color: C.text }}>Book demo</Link>
+      {/* ── FOOTER ── */}
+      <footer id="resources" style={{ borderTop: `1px solid ${C.border}`, background: C.footer }}>
+        <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-8 px-5 py-11 lg:grid-cols-12 lg:px-10">
+          <div className="lg:col-span-4">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <img src="/flowly-mark-cream.png" alt="Flowly" style={{ height: 22, width: 'auto', display: 'block' }} />
+              <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: '.14em' }}>FLOWLY</span>
             </div>
-          </Reveal>
-        </section>
-
-        {/* ════ FOOTER ════ */}
-        <footer className="border-t px-5 py-14 lg:px-14" style={{ borderColor: C.border }}>
-          <div className="mx-auto grid max-w-[1240px] gap-8 text-[12.5px] sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1.4fr]" style={{ color: C.subDim }}>
-            <div>
-              <div className="mb-3.5 flex items-center gap-2"><Logo className="h-6 w-6" /><span className="font-syne text-[15px] font-bold" style={{ color: C.text }}>Flowly</span></div>
-              <div className="max-w-[220px] leading-[1.7]">Your AI employee for local business.<br />© 2026 Flowly, Inc.</div>
-            </div>
-            <div>
-              <div className="mb-3 font-semibold" style={{ color: C.text }}>Product</div>
-              <div className="flex flex-col gap-2">
-                <a href="#product" className="transition-colors hover:text-white">Dashboard</a>
-                <a href="#product" className="transition-colors hover:text-white">AI Assistant</a>
-                <a href="#product" className="transition-colors hover:text-white">Bookings</a>
-                <a href="#product" className="transition-colors hover:text-white">Invoices</a>
-                <a href="#product" className="transition-colors hover:text-white">Analytics</a>
-              </div>
-            </div>
-            <div>
-              <div className="mb-3 font-semibold" style={{ color: C.text }}>Industries</div>
-              <div className="flex flex-col gap-2">
-                <a href="#industries" className="transition-colors hover:text-white">Dental</a>
-                <a href="#industries" className="transition-colors hover:text-white">Salons</a>
-                <a href="#industries" className="transition-colors hover:text-white">Gyms</a>
-                <a href="#industries" className="transition-colors hover:text-white">Restaurants</a>
-                <a href="#industries" className="transition-colors hover:text-white">All industries</a>
-              </div>
-            </div>
-            <div>
-              <div className="mb-3 font-semibold" style={{ color: C.text }}>Company</div>
-              <div className="flex flex-col gap-2">
-                <a href="#customers" className="transition-colors hover:text-white">Customers</a>
-                <a href="#pricing" className="transition-colors hover:text-white">Pricing</a>
-                <a href="mailto:hello@flowly.app" className="transition-colors hover:text-white">Support</a>
-                <Link href="/privacy" className="transition-colors hover:text-white">Privacy</Link>
-                <Link href="/terms" className="transition-colors hover:text-white">Terms</Link>
-              </div>
-            </div>
-            <div>
-              <div className="mb-3 font-semibold" style={{ color: C.text }}>Get the weekly revenue report</div>
-              <div className="flex gap-2">
-                <span className="flex-1 rounded-lg border px-3.5 py-2.5" style={{ borderColor: '#2A2A2A', color: '#6B6B6B' }}>you@business.com</span>
-                <Link href="/signup" className="rounded-lg px-4 py-2.5 font-semibold" style={{ background: C.text, color: '#0A0A0A' }}>Subscribe</Link>
-              </div>
-              <div className="mt-4 flex gap-4">
-                <span>X</span><span>LinkedIn</span><span>YouTube</span>
-              </div>
-            </div>
+            <div style={{ fontSize: 14, color: C.dim2, marginTop: 12 }}>Less busywork. More business.</div>
           </div>
-        </footer>
-      </div>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-5 lg:col-span-7 lg:col-start-6" style={mono({ fontSize: 11, letterSpacing: '.06em', color: C.muted2 })}>
+            <a href="#product" style={{ color: C.muted2 }}>PRODUCT</a>
+            <a href="#solutions" style={{ color: C.muted2 }}>SOLUTIONS</a>
+            <a href="#pricing" style={{ color: C.muted2 }}>PRICING</a>
+            <a href="#resources" style={{ color: C.muted2 }}>RESOURCES</a>
+            <a href={R.instagram} target="_blank" rel="noopener noreferrer" style={{ color: C.muted2 }}>COMPANY</a>
+          </div>
+          <div className="lg:col-span-12" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 26, paddingTop: 16, borderTop: `1px solid ${C.border2}`, ...mono({ fontSize: 10, letterSpacing: '.08em', color: C.dim }) }}>
+            <span>© 2026 FLOWLY</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ width: 6, height: 6, borderRadius: '50%', background: C.green, display: 'inline-block' }} />SYSTEM STATUS / OPERATIONAL</span>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }

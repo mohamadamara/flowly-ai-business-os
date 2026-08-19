@@ -107,44 +107,60 @@
    theme-aware Tailwind token follows automatically.
    ═══════════════════════════════════════════════ */
 [data-theme="dark"] {
-  --bg-rgb: 8 8 14;
-  --surface-rgb: 17 17 24;
-  --surface-hover-rgb: 22 22 31;
-  --surface-2-rgb: 27 27 37;
-  --fg-rgb: 255 255 255;
-  --line: rgba(255,255,255,0.06);
-  --line-strong: rgba(255,255,255,0.10);
-  --bg: rgb(8 8 14);
-  --surface: rgb(17 17 24);
-  --surface-hover: rgb(22 22 31);
-  --surface-2: rgb(27 27 37);
+  /* Warm "operations" dark palette — matches the landing/auth design */
+  --bg-rgb: 25 25 24;
+  --surface-rgb: 32 32 30;
+  --surface-hover-rgb: 37 37 34;
+  --surface-2-rgb: 42 42 39;
+  --fg-rgb: 242 240 234;
+  --line: rgba(242,240,234,0.11);
+  --line-strong: rgba(242,240,234,0.18);
+  --bg: rgb(25 25 24);
+  --surface: rgb(32 32 30);
+  --surface-hover: rgb(37 37 34);
+  --surface-2: rgb(42 42 39);
   --shadow-elevated: 0 12px 32px -8px rgba(0,0,0,0.55);
+
+  /* Operations palette (used by the dashboard shell + Overview) */
+  --fl-sidebar: #151514; --fl-panel: #20201E; --fl-panel2: #252522; --fl-pop: #1D1D1B;
+  --fl-line: #373632; --fl-line2: #262521; --fl-grid: #2A2A27;
+  --fl-text: #F2F0EA; --fl-sec: #A8A59C; --fl-mut: #706E67; --fl-dim: #4A4842;
+  --fl-rust: #C15F2B; --fl-rust2: #D97740; --fl-amber: #8A4620; --fl-olive: #6E7A5E;
+  --fl-aibg: #241E19; --fl-aibd: #5C3A22; --fl-aitx: #C7855F;
 }
 
 [data-theme="light"] {
-  --bg-rgb: 247 247 249;
+  /* Warm "paper" light palette — the light counterpart of the operations design */
+  --bg-rgb: 244 241 233;
   --surface-rgb: 255 255 255;
-  --surface-hover-rgb: 244 244 247;
-  --surface-2-rgb: 236 236 241;
-  --fg-rgb: 22 22 28;
-  --line: rgba(20,20,28,0.09);
-  --line-strong: rgba(20,20,28,0.16);
-  --bg: rgb(247 247 249);
+  --surface-hover-rgb: 246 243 236;
+  --surface-2-rgb: 238 234 225;
+  --fg-rgb: 34 31 26;
+  --line: rgba(34,31,26,0.12);
+  --line-strong: rgba(34,31,26,0.20);
+  --bg: rgb(244 241 233);
   --surface: rgb(255 255 255);
-  --surface-hover: rgb(244 244 247);
-  --surface-2: rgb(236 236 241);
+  --surface-hover: rgb(246 243 236);
+  --surface-2: rgb(238 234 225);
 
   /* Legacy aliases (used by .card etc.) follow the light theme too */
   --dark-2: #ffffff;
-  --dark-3: #f4f4f7;
-  --border: rgba(20,20,28,0.09);
-  --border-bright: rgba(20,20,28,0.16);
-  --text-secondary: rgba(20,20,28,0.66);
-  --text-muted: rgba(20,20,28,0.46);
+  --dark-3: #f6f3ec;
+  --border: rgba(34,31,26,0.12);
+  --border-bright: rgba(34,31,26,0.20);
+  --text-secondary: rgba(34,31,26,0.66);
+  --text-muted: rgba(34,31,26,0.48);
 
-  /* Softer, realistic shadows on light surfaces */
-  --shadow-card: 0 1px 2px rgba(20,20,28,0.06);
-  --shadow-elevated: 0 12px 32px -10px rgba(20,20,28,0.18);
+  /* Softer, realistic shadows on warm light surfaces */
+  --shadow-card: 0 1px 2px rgba(34,31,26,0.06);
+  --shadow-elevated: 0 12px 32px -10px rgba(34,31,26,0.16);
+
+  /* Operations palette — warm light values */
+  --fl-sidebar: #FCFBF7; --fl-panel: #FFFFFF; --fl-panel2: #F6F3EC; --fl-pop: #FFFFFF;
+  --fl-line: #E7E2D8; --fl-line2: #EEEAE1; --fl-grid: #ECE8DF;
+  --fl-text: #221F1A; --fl-sec: #57534A; --fl-mut: #8C8578; --fl-dim: #C4BEB2;
+  --fl-rust: #C15F2B; --fl-rust2: #A94E22; --fl-amber: #A15A28; --fl-olive: #5F6A4F;
+  --fl-aibg: #FBEEE6; --fl-aibd: #E8C4A8; --fl-aitx: #A94E22;
 }
 
 /* ═══════════════════════════════════════════════
@@ -383,3 +399,29 @@ h1, h2, h3, h4 { letter-spacing: -0.02em; }
 }
 .input::placeholder { color: var(--text-muted); }
 .input:focus { border-color: var(--blue); }
+
+/* ═══════════════════════════════════════════════
+   AUTH PAGES — warm-dark "operations" theme,
+   matching the landing page (Archivo / JetBrains Mono).
+   ═══════════════════════════════════════════════ */
+.auth-label {
+  display: block; margin-bottom: 7px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px; letter-spacing: .1em; color: #8f8a82;
+}
+.auth-input {
+  width: 100%; border-radius: 6px; border: 1px solid #3a3935; background: #222220;
+  color: #efeae2; padding: 12px 14px; font-size: 15px; outline: none;
+  transition: border-color .18s ease;
+}
+.auth-input::placeholder { color: #6f6a63; }
+.auth-input:focus { border-color: #c9603a; }
+.auth-btn {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 6px; padding: 13px; cursor: pointer;
+  font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; letter-spacing: .06em; font-weight: 500;
+  color: #f8f3ec; background: #b9502c; border: 1px solid rgba(255,255,255,.2);
+  transition: background .18s ease;
+}
+.auth-btn:hover:not(:disabled) { background: #c9603a; }
+.auth-btn:disabled { opacity: .7; cursor: default; }
