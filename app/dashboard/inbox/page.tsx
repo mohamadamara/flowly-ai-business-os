@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useBusiness } from '@/lib/business-context'
+import { useCachedQuery } from '@/lib/use-cached-query'
 import type { Message, Customer } from '@/types'
 
 type Conversation = {
@@ -30,7 +31,38 @@ export default function InboxPage() {
   const router = useRouter()
   const supabase = createClient()
   const { business } = useBusiness()
-  const [conversations, setConversations] = useState<Conversation[]>([])
+  const { data: conversations } = useCachedQuery<Conversation[]>(
+    `inbox-conversations:${business.id}`,
+    async () => {
+      const { data: allMessages } = await supabase
+        .from('messages').select('*').eq('business_id', business.id).order('created_at', { ascending: true })
+      const convMap = new Map<string, Conversation>()
+      if (allMessages) {
+        for (const msg of allMessages) {
+          const phone = msg.customer_phone
+          if (!convMap.has(phone)) {
+            convMap.set(phone, { phone, lastMessage: msg, unreadCount: msg.read_at === null && msg.direction === 'inbound' ? 1 : 0 })
+          } else {
+            const conv = convMap.get(phone)!
+            conv.lastMessage = msg
+            if (msg.read_at === null && msg.direction === 'inbound') conv.unreadCount++
+          }
+        }
+      }
+      const phones = Array.from(convMap.keys())
+      if (phones.length > 0) {
+        const { data: customers } = await supabase.from('customers').select('*').in('phone', phones)
+        if (customers) {
+          for (const conv of Array.from(convMap.values())) {
+            const cust = customers.find((c) => c.phone === conv.phone)
+            if (cust) conv.customer = cust
+          }
+        }
+      }
+      return Array.from(convMap.values()).sort((a, b) => new Date(b.lastMessage.created_at).getTime() - new Date(a.lastMessage.created_at).getTime())
+    },
+    []
+  )
   const [selectedPhone, setSelectedPhone] = useState<string | null>(null)
   const [messages, setMessages] = useState<Message[]>([])
   const [searchQuery, setSearchQuery] = useState('')
@@ -39,62 +71,6 @@ export default function InboxPage() {
   const [sending, setSending] = useState(false)
   const [aiEnabled, setAiEnabled] = useState(true)
   const messagesEndRef = useRef<HTMLDivElement>(null)
-
-  // Fetch business and conversations
-  useEffect(() => {
-    async function fetchData() {
-      // Fetch all messages for this business
-      const { data: allMessages } = await supabase
-        .from('messages')
-        .select('*')
-        .eq('business_id', business.id)
-        .order('created_at', { ascending: true })
-
-      // Group by customer_phone
-      const convMap = new Map<string, Conversation>()
-      if (allMessages) {
-        for (const msg of allMessages) {
-          const phone = msg.customer_phone
-          if (!convMap.has(phone)) {
-            convMap.set(phone, {
-              phone,
-              lastMessage: msg,
-              unreadCount: msg.read_at === null && msg.direction === 'inbound' ? 1 : 0,
-            })
-          } else {
-            const conv = convMap.get(phone)!
-            conv.lastMessage = msg
-            if (msg.read_at === null && msg.direction === 'inbound') {
-              conv.unreadCount++
-            }
-          }
-        }
-      }
-
-      // Fetch customers for these phones
-      const phones = Array.from(convMap.keys())
-      if (phones.length > 0) {
-        const { data: customers } = await supabase
-          .from('customers')
-          .select('*')
-          .in('phone', phones)
-        
-        if (customers) {
-          for (const conv of Array.from(convMap.values())) {
-            const cust = customers.find(c => c.phone === conv.phone)
-            if (cust) conv.customer = cust
-          }
-        }
-      }
-
-      // Convert to array and sort by last message time
-      const convs = Array.from(convMap.values())
-        .sort((a, b) => new Date(b.lastMessage.created_at).getTime() - new Date(a.lastMessage.created_at).getTime())
-      setConversations(convs)
-    }
-
-    fetchData()
-  }, [supabase, business.id])
 
   // Fetch messages when conversation selected
   useEffect(() => {

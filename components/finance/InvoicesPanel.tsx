@@ -6,6 +6,7 @@ import { Receipt, Plus, CheckCircle2, Clock, AlertTriangle, DollarSign, X } from
 import type { Customer, Invoice, InvoiceItem, InvoiceStatus } from '@/types'
 import { logActivity } from '@/lib/activity'
 import { useBusiness } from '@/lib/business-context'
+import { useCachedQuery } from '@/lib/use-cached-query'
 import { formatCurrency } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 import SearchBar from '@/components/ui/SearchBar'
@@ -26,16 +27,76 @@ function customerOf(inv: InvoiceWithCustomer) {
   return Array.isArray(inv.customer) ? inv.customer[0] : inv.customer
 }
 
+// Debounce a value so we don't fire a DB query on every keystroke.
+function useDebounced<T>(value: T, ms: number): T {
+  const [v, setV] = useState(value)
+  useEffect(() => {
+    const id = setTimeout(() => setV(value), ms)
+    return () => clearTimeout(id)
+  }, [value, ms])
+  return v
+}
+
+const PAGE_SIZE = 25
+
 export default function InvoicesPanel() {
   const supabase = createClient()
   const { t } = useT()
   const { business } = useBusiness()
 
-  const [customers, setCustomers] = useState<Customer[]>([])
-  const [invoices, setInvoices] = useState<InvoiceWithCustomer[]>([])
-  const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState<'all' | 'draft' | 'sent' | 'paid' | 'overdue'>('all')
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(0)
+  const debouncedSearch = useDebounced(search, 300)
+  useEffect(() => { setPage(0) }, [debouncedSearch, tab])
+
+  // Clients: modal picker + resolving a client-name search to ids.
+  const { data: customers, loading: customersLoading } = useCachedQuery<Customer[]>(
+    `invoices-customers:${business.id}`,
+    async () => {
+      const { data } = await supabase.from('customers').select('id,name,phone').eq('business_id', business.id).order('name', { ascending: true })
+      return (data || []) as Customer[]
+    },
+    []
+  )
+
+  // Stat tiles: whole-dataset sums by status, fetched with 2 narrow columns only.
+  const { data: stats, refetch: refetchStats } = useCachedQuery<{ paid: number; pending: number; overdue: number; total: number }>(
+    `invoices-stats:${business.id}`,
+    async () => {
+      const { data } = await supabase.from('invoices').select('amount,status').eq('business_id', business.id)
+      const rows = (data || []) as { amount: number | null; status: InvoiceStatus }[]
+      const sum = (s: InvoiceStatus) => rows.filter((r) => r.status === s).reduce((a, r) => a + (Number(r.amount) || 0), 0)
+      return { paid: sum('paid'), pending: sum('sent'), overdue: sum('overdue'), total: rows.reduce((a, r) => a + (Number(r.amount) || 0), 0) }
+    },
+    { paid: 0, pending: 0, overdue: 0, total: 0 }
+  )
+
+  // Invoices table: server-side pagination + status tab + search (number or client name).
+  const term = debouncedSearch.trim().replace(/[%,()]/g, '')
+  const { data: pageData, setData: setPageData, loading: invoicesLoading, refetch: refetchInvoices } = useCachedQuery<{ rows: InvoiceWithCustomer[]; count: number }>(
+    `invoices:${business.id}:p${page}:f${tab}:q${term.toLowerCase()}`,
+    async () => {
+      let q = supabase.from('invoices')
+        .select('id,invoice_number,amount,status,due_date,customer_id,items,paid_at,created_at, customer:customers(id,name)', { count: 'exact' })
+        .eq('business_id', business.id)
+      if (tab !== 'all') q = q.eq('status', tab)
+      if (term) {
+        const ids = customers.filter((c) => c.name.toLowerCase().includes(term.toLowerCase())).map((c) => c.id)
+        const parts = [`invoice_number.ilike.%${term}%`]
+        if (ids.length) parts.push(`customer_id.in.(${ids.join(',')})`)
+        q = q.or(parts.join(','))
+      }
+      const from = page * PAGE_SIZE
+      const { data, count } = await q.order('created_at', { ascending: false }).range(from, from + PAGE_SIZE - 1)
+      return { rows: (data || []) as InvoiceWithCustomer[], count: count || 0 }
+    },
+    { rows: [], count: 0 }
+  )
+  const invoices = pageData.rows
+  const totalCount = pageData.count
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE))
+  const loading = customersLoading || invoicesLoading
 
   const [showNewModal, setShowNewModal] = useState(false)
   const [customerSearch, setCustomerSearch] = useState('')
@@ -45,45 +106,10 @@ export default function InvoicesPanel() {
 
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceWithCustomer | null>(null)
 
-  useEffect(() => {
-    async function fetchData() {
-      setLoading(true)
-      const [{ data: customerRows }, { data: invoiceRows }] = await Promise.all([
-        supabase.from('customers').select('*').eq('business_id', business.id).order('name', { ascending: true }),
-        supabase.from('invoices').select('*, customer:customers(*)').eq('business_id', business.id).order('created_at', { ascending: false }),
-      ])
-      setCustomers((customerRows || []) as Customer[])
-      setInvoices((invoiceRows || []) as InvoiceWithCustomer[])
-      setLoading(false)
-    }
-    fetchData()
-  }, [supabase, business.id])
-
-  const stats = useMemo(() => {
-    const sum = (s: InvoiceStatus) => invoices.filter((i) => i.status === s).reduce((acc, i) => acc + (Number(i.amount) || 0), 0)
-    return {
-      paid: sum('paid'),
-      pending: sum('sent'),
-      overdue: sum('overdue'),
-      total: invoices.reduce((acc, i) => acc + (Number(i.amount) || 0), 0),
-    }
-  }, [invoices])
-
   const filteredCustomers = useMemo(() => {
     const q = customerSearch.toLowerCase()
     return customers.filter((c) => c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q))
   }, [customers, customerSearch])
-
-  const filtered = useMemo(() => {
-    return invoices.filter((inv) => {
-      if (tab !== 'all' && inv.status !== tab) return false
-      if (search.trim()) {
-        const s = search.toLowerCase()
-        return (inv.invoice_number || '').toLowerCase().includes(s) || (customerOf(inv)?.name || '').toLowerCase().includes(s)
-      }
-      return true
-    })
-  }, [invoices, tab, search])
 
   const total = useMemo(() => items.reduce((s, it) => s + Number(it.qty || 0) * Number(it.price || 0), 0), [items])
 
@@ -115,7 +141,11 @@ export default function InvoicesPanel() {
       .single()
 
     if (data) {
-      setInvoices((prev) => [data as InvoiceWithCustomer, ...prev])
+      const created = data as InvoiceWithCustomer
+      // Show it instantly if it belongs to the active tab; otherwise refetch that page.
+      if (tab === 'all' || tab === status) setPageData((d) => ({ rows: [created, ...d.rows].slice(0, PAGE_SIZE), count: d.count + 1 }))
+      else refetchInvoices()
+      refetchStats()
       setShowNewModal(false)
       setSelectedCustomerId(''); setDueDate(''); setCustomerSearch(''); setItems([{ name: '', qty: 1, price: 0 }])
     }
@@ -124,8 +154,11 @@ export default function InvoicesPanel() {
   async function markAsPaid(invoice: InvoiceWithCustomer) {
     const paidAt = new Date().toISOString()
     await supabase.from('invoices').update({ status: 'paid', paid_at: paidAt }).eq('id', invoice.id)
-    setInvoices((prev) => prev.map((i) => (i.id === invoice.id ? { ...i, status: 'paid', paid_at: paidAt } : i)))
     setSelectedInvoice((prev) => (prev ? { ...prev, status: 'paid', paid_at: paidAt } : prev))
+    // On "all" the row stays (badge flips to Paid); on a status tab (draft/sent/overdue) it leaves.
+    if (tab === 'all') setPageData((d) => ({ ...d, rows: d.rows.map((i) => (i.id === invoice.id ? { ...i, status: 'paid', paid_at: paidAt } : i)) }))
+    else setPageData((d) => ({ rows: d.rows.filter((i) => i.id !== invoice.id), count: Math.max(0, d.count - 1) }))
+    refetchStats()
     if (business) {
       await logActivity(supabase, business.id, {
         type: 'invoice_paid', title: invoice.invoice_number || 'Invoice',
@@ -153,7 +186,7 @@ export default function InvoicesPanel() {
         <StatCard label={t('invoices.paid')} value={formatCurrency(stats.paid)} icon={<CheckCircle2 size={15} />} accent="#22C55E" />
         <StatCard label={t('invoices.pending')} value={formatCurrency(stats.pending)} icon={<Clock size={15} />} accent="#F59E0B" />
         <StatCard label={t('invoices.overdue')} value={formatCurrency(stats.overdue)} icon={<AlertTriangle size={15} />} accent="#EF4444" />
-        <StatCard label={t('invoices.total')} value={formatCurrency(stats.total)} icon={<DollarSign size={15} />} accent="#00B4FF" />
+        <StatCard label={t('invoices.total')} value={formatCurrency(stats.total)} icon={<DollarSign size={15} />} accent="#C15F2B" />
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -175,11 +208,22 @@ export default function InvoicesPanel() {
       ) : (
         <DataTable
           columns={columns}
-          rows={filtered}
+          rows={invoices}
           rowKey={(r) => r.id}
           onRowClick={(r) => setSelectedInvoice(r)}
           emptyState={t('invoices.empty')}
         />
+      )}
+
+      {/* Pagination */}
+      {!loading && totalCount > PAGE_SIZE && (
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <span className="text-white/45">{totalCount} total · page {page + 1} of {totalPages}</span>
+          <div className="flex gap-2">
+            <Button variant="secondary" onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>Previous</Button>
+            <Button variant="secondary" onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))} disabled={page >= totalPages - 1}>Next</Button>
+          </div>
+        </div>
       )}
 
       {/* New invoice modal */}

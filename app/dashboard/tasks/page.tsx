@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { CheckSquare, Plus, Check, Calendar } from 'lucide-react'
 import type { Project, Task, TaskPriority, TaskStatus } from '@/types'
 import { logActivity } from '@/lib/activity'
 import { useBusiness } from '@/lib/business-context'
+import { useCachedQuery } from '@/lib/use-cached-query'
 import { useT } from '@/lib/i18n'
 import PageHeader from '@/components/ui/PageHeader'
 import SearchBar from '@/components/ui/SearchBar'
@@ -26,16 +27,31 @@ function dueLabel(value: string | null) {
   return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
+// Debounce a value so we don't fire a DB query on every keystroke.
+function useDebounced<T>(value: T, ms: number): T {
+  const [v, setV] = useState(value)
+  useEffect(() => {
+    const id = setTimeout(() => setV(value), ms)
+    return () => clearTimeout(id)
+  }, [value, ms])
+  return v
+}
+
+const PAGE_SIZE = 25
+
 export default function TasksPage() {
   const supabase = createClient()
   const { t: tr } = useT()
 
   const { business } = useBusiness()
-  const [tasks, setTasks] = useState<TaskWithProject[]>([])
-  const [projects, setProjects] = useState<Project[]>([])
-  const [loading, setLoading] = useState(true)
+
+  function endOfToday() { const d = new Date(); d.setHours(23, 59, 59, 999); return d }
+
   const [filter, setFilter] = useState<FilterTab>('all')
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(0)
+  const debouncedSearch = useDebounced(search, 300)
+  useEffect(() => { setPage(0) }, [debouncedSearch, filter])
 
   const [showModal, setShowModal] = useState(false)
   const [creating, setCreating] = useState(false)
@@ -45,48 +61,65 @@ export default function TasksPage() {
     status: 'todo' as TaskStatus, priority: 'medium' as TaskPriority, due_date: '',
   })
 
-  useEffect(() => {
-    async function fetchData() {
-      setLoading(true)
-      const [{ data: taskRows }, { data: projectRows }] = await Promise.all([
-        supabase.from('tasks').select('*, project:projects(*)').eq('business_id', business.id).order('created_at', { ascending: false }),
-        supabase.from('projects').select('*').eq('business_id', business.id).order('name', { ascending: true }),
-      ])
-      setTasks((taskRows || []) as TaskWithProject[])
-      setProjects((projectRows || []) as Project[])
-      setLoading(false)
-    }
-    fetchData()
-  }, [supabase, business.id])
+  // Projects: the picker options + resolving a project-name search to ids.
+  const { data: projects, loading: projectsLoading } = useCachedQuery<Project[]>(
+    `tasks-projects:${business.id}`,
+    async () => {
+      const { data } = await supabase.from('projects').select('id,name').eq('business_id', business.id).order('name', { ascending: true })
+      return (data || []) as Project[]
+    },
+    []
+  )
 
-  function endOfToday() { const d = new Date(); d.setHours(23, 59, 59, 999); return d }
-
-  const filtered = useMemo(() => {
-    const end = endOfToday()
-    return tasks.filter((t) => {
-      if (search.trim()) {
-        const s = search.toLowerCase()
-        const project = Array.isArray(t.project) ? t.project[0] : t.project
-        if (!t.title.toLowerCase().includes(s) && !(project?.name || '').toLowerCase().includes(s)) return false
+  // Tasks: server-side pagination + tab filter + search (title or project name).
+  const { data: pageData, setData: setPageData, loading: tasksLoading, refetch: refetchTasks } = useCachedQuery<{ rows: TaskWithProject[]; count: number }>(
+    `tasks:${business.id}:p${page}:f${filter}:q${debouncedSearch.trim().toLowerCase()}`,
+    async () => {
+      const end = endOfToday().toISOString()
+      let q = supabase.from('tasks')
+        .select('id,title,priority,due_date,status,project_id,created_at, project:projects(id,name)', { count: 'exact' })
+        .eq('business_id', business.id)
+      if (filter === 'completed') q = q.eq('status', 'done')
+      else {
+        q = q.neq('status', 'done')
+        if (filter === 'today') q = q.not('due_date', 'is', null).lte('due_date', end)
+        else if (filter === 'upcoming') q = q.not('due_date', 'is', null).gt('due_date', end)
       }
-      if (filter === 'completed') return t.status === 'done'
-      if (t.status === 'done') return false
-      if (filter === 'today') return !!t.due_date && new Date(t.due_date) <= end
-      if (filter === 'upcoming') return !!t.due_date && new Date(t.due_date) > end
-      return true
-    })
-  }, [tasks, filter, search])
+      const term = debouncedSearch.trim().replace(/[%,()]/g, '')
+      if (term) {
+        const ids = projects.filter((p) => p.name.toLowerCase().includes(term.toLowerCase())).map((p) => p.id)
+        const parts = [`title.ilike.%${term}%`]
+        if (ids.length) parts.push(`project_id.in.(${ids.join(',')})`)
+        q = q.or(parts.join(','))
+      }
+      const from = page * PAGE_SIZE
+      const { data, count } = await q.order('created_at', { ascending: false }).range(from, from + PAGE_SIZE - 1)
+      return { rows: (data || []) as TaskWithProject[], count: count || 0 }
+    },
+    { rows: [], count: 0 }
+  )
+  const tasks = pageData.rows
+  const total = pageData.count
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
-  const counts = useMemo(() => {
-    const end = endOfToday()
-    const open = tasks.filter((t) => t.status !== 'done')
-    return {
-      all: open.length,
-      today: open.filter((t) => t.due_date && new Date(t.due_date) <= end).length,
-      upcoming: open.filter((t) => t.due_date && new Date(t.due_date) > end).length,
-      completed: tasks.filter((t) => t.status === 'done').length,
-    } as Record<FilterTab, number>
-  }, [tasks])
+  // Per-tab counts (whole dataset, not just the current page). head:true = counts only.
+  const { data: counts, refetch: refetchCounts } = useCachedQuery<Record<FilterTab, number>>(
+    `tasks-counts:${business.id}`,
+    async () => {
+      const end = endOfToday().toISOString()
+      const base = () => supabase.from('tasks').select('id', { count: 'exact', head: true }).eq('business_id', business.id)
+      const [all, today, upcoming, completed] = await Promise.all([
+        base().neq('status', 'done'),
+        base().neq('status', 'done').not('due_date', 'is', null).lte('due_date', end),
+        base().neq('status', 'done').not('due_date', 'is', null).gt('due_date', end),
+        base().eq('status', 'done'),
+      ])
+      return { all: all.count || 0, today: today.count || 0, upcoming: upcoming.count || 0, completed: completed.count || 0 }
+    },
+    { all: 0, today: 0, upcoming: 0, completed: 0 }
+  )
+
+  const loading = tasksLoading || projectsLoading
 
   async function createTask() {
     if (!business) { setFormError('No workspace loaded yet — please refresh and try again.'); return }
@@ -119,18 +152,28 @@ export default function TasksPage() {
 
     // Attach the project locally (the picker already has them loaded).
     const project = projects.find((p) => p.id === (data as Task).project_id)
-    setTasks((prev) => [{ ...(data as Task), project }, ...prev])
+    const newTask = { ...(data as Task), project } as TaskWithProject
+    // New tasks are 'todo' → they belong to the "all" (open) view; show instantly
+    // there, otherwise let the server decide whether they match the active tab.
+    if (filter === 'all') setPageData((d) => ({ rows: [newTask, ...d.rows].slice(0, PAGE_SIZE), count: d.count + 1 }))
+    else refetchTasks()
+    refetchCounts()
     setShowModal(false)
     setForm({ title: '', description: '', project_id: '', status: 'todo', priority: 'medium', due_date: '' })
   }
 
   async function toggleDone(task: TaskWithProject) {
     const next: TaskStatus = task.status === 'done' ? 'todo' : 'done'
-    setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: next } : t)))
+    // Toggling always flips open↔done, so the task leaves whichever tab is active
+    // (open tabs hide 'done', the Completed tab hides open). Remove it optimistically,
+    // then reconcile the page + counts from the server.
+    setPageData((d) => ({ rows: d.rows.filter((t) => t.id !== task.id), count: Math.max(0, d.count - 1) }))
     await supabase.from('tasks').update({ status: next, updated_at: new Date().toISOString() }).eq('id', task.id)
     if (next === 'done' && business) {
       await logActivity(supabase, business.id, { type: 'task_completed', title: task.title, entity: 'task', entityId: task.id })
     }
+    refetchTasks()
+    refetchCounts()
   }
 
   const TABS: { key: FilterTab; label: string }[] = [
@@ -173,7 +216,7 @@ export default function TasksPage() {
 
       {loading ? (
         <div className="rounded-card border border-line bg-surface p-10 text-center text-white/60">{tr('common.loading')}</div>
-      ) : filtered.length === 0 ? (
+      ) : tasks.length === 0 ? (
         <EmptyState
           icon={<CheckSquare size={20} />}
           title={filter === 'completed' ? tr('tasks.done.title') : tr('tasks.caught.title')}
@@ -182,7 +225,7 @@ export default function TasksPage() {
         />
       ) : (
         <div className="space-y-2">
-          {filtered.map((task) => {
+          {tasks.map((task) => {
             const project = Array.isArray(task.project) ? task.project[0] : task.project
             const done = task.status === 'done'
             return (
@@ -211,6 +254,17 @@ export default function TasksPage() {
               </div>
             )
           })}
+        </div>
+      )}
+
+      {/* Pagination */}
+      {!loading && total > PAGE_SIZE && (
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <span className="text-white/45">{total} total · page {page + 1} of {totalPages}</span>
+          <div className="flex gap-2">
+            <Button variant="secondary" onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>Previous</Button>
+            <Button variant="secondary" onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))} disabled={page >= totalPages - 1}>Next</Button>
+          </div>
         </div>
       )}
 

@@ -43,7 +43,7 @@ export default function PayPalBilling({ currentPlan }: { currentPlan: string }) 
   return (
     <div>
       <div className="mb-4 p-3 rounded-xl border border-white/8 bg-white/3 flex items-center gap-3">
-        <CreditCard size={16} className="text-[#00B4FF]" />
+        <CreditCard size={16} className="text-[#C15F2B]" />
         <p className="text-white/60 text-sm">
           Pay with <strong className="text-white">PayPal</strong> or any <strong className="text-white">Visa / Mastercard / Amex</strong> — all processed securely through PayPal. Money goes directly to the Flowly account.
         </p>
@@ -59,8 +59,8 @@ export default function PayPalBilling({ currentPlan }: { currentPlan: string }) 
           return (
             <div key={plan.key} className="rounded-2xl p-5 border"
               style={{
-                background: plan.highlighted ? 'linear-gradient(135deg,rgba(0,180,255,0.05),rgba(123,47,255,0.08))' : '#0E0E1A',
-                borderColor: plan.highlighted ? 'rgba(123,47,255,0.4)' : 'rgba(255,255,255,0.08)',
+                background: plan.highlighted ? 'linear-gradient(135deg,rgba(193,95,43,0.08),rgba(138,70,32,0.10))' : 'var(--fl-panel)',
+                borderColor: plan.highlighted ? 'rgba(193,95,43,0.45)' : 'var(--fl-line)',
                 borderWidth: plan.highlighted ? 2 : 1,
               }}>
               <h3 className="font-semibold text-white mb-1">{plan.name}</h3>
@@ -76,7 +76,7 @@ export default function PayPalBilling({ currentPlan }: { currentPlan: string }) 
               <ul className="space-y-2 mb-5">
                 {plan.features.map((f, i) => (
                   <li key={i} className="flex items-center gap-2 text-xs text-white/60">
-                    <Check size={11} className="text-[#00B4FF] flex-shrink-0" />{f}
+                    <Check size={11} className="text-[#C15F2B] flex-shrink-0" />{f}
                   </li>
                 ))}
               </ul>
@@ -84,8 +84,8 @@ export default function PayPalBilling({ currentPlan }: { currentPlan: string }) 
                 <div className="w-full py-2.5 rounded-xl text-center text-sm text-white/30 border border-white/8">Current Plan</div>
               ) : (
                 <button onClick={() => handleUpgrade(plan.key)} disabled={!!loading}
-                  className="w-full py-2.5 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-50 transition-opacity"
-                  style={{ background: 'linear-gradient(135deg,#00B4FF,#7B2FFF)' }}>
+                  className="w-full py-2.5 rounded-xl text-sm font-semibold text-[#191918] flex items-center justify-center gap-2 disabled:opacity-50 transition-opacity"
+                  style={{ background: 'linear-gradient(135deg,#C15F2B,#8A4620)' }}>
                   {loading === plan.key
                     ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     : <><Zap size={13} /> Upgrade — PayPal or Card</>}

@@ -17,7 +17,7 @@ export default function Toast({ message, type, onClose }: ToastProps) {
   const styles = {
     success: 'border-green-500/30 text-green-400',
     error: 'border-red-500/30 text-red-400',
-    info: 'border-[#00B4FF]/30 text-[#00B4FF]',
+    info: 'border-[#C15F2B]/30 text-[#C15F2B]',
   }
 
   const icons = {

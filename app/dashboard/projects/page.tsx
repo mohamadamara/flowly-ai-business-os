@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { FolderKanban, Plus, Calendar } from 'lucide-react'
 import type { Customer, Project, ProjectPriority, ProjectStatus } from '@/types'
 import { logActivity } from '@/lib/activity'
 import { useBusiness } from '@/lib/business-context'
+import { useCachedQuery } from '@/lib/use-cached-query'
 import { useT } from '@/lib/i18n'
 import PageHeader from '@/components/ui/PageHeader'
 import SearchBar from '@/components/ui/SearchBar'
@@ -16,8 +17,8 @@ type ProjectWithCustomer = Project & { customer?: Customer | Customer[] | null }
 
 const COLUMNS: { status: ProjectStatus; label: string; accent: string }[] = [
   { status: 'planned', label: 'Planned', accent: 'rgba(255,255,255,0.4)' },
-  { status: 'in_progress', label: 'In Progress', accent: '#00B4FF' },
-  { status: 'review', label: 'Review', accent: '#7B2FFF' },
+  { status: 'in_progress', label: 'In Progress', accent: '#C15F2B' },
+  { status: 'review', label: 'Review', accent: '#8A4620' },
   { status: 'completed', label: 'Completed', accent: '#22C55E' },
 ]
 
@@ -31,15 +32,27 @@ function priorityVariant(p: ProjectPriority) {
   return 'neutral' as const
 }
 
+// Debounce a value so we don't fire a DB query on every keystroke.
+function useDebounced<T>(value: T, ms: number): T {
+  const [v, setV] = useState(value)
+  useEffect(() => {
+    const id = setTimeout(() => setV(value), ms)
+    return () => clearTimeout(id)
+  }, [value, ms])
+  return v
+}
+
+const PER_COL = 20
+type Col = { rows: ProjectWithCustomer[]; count: number }
+
 export default function ProjectsPage() {
   const supabase = createClient()
   const { t } = useT()
 
   const { business } = useBusiness()
-  const [projects, setProjects] = useState<ProjectWithCustomer[]>([])
-  const [customers, setCustomers] = useState<Customer[]>([])
-  const [loading, setLoading] = useState(true)
+
   const [search, setSearch] = useState('')
+  const debouncedSearch = useDebounced(search, 300)
   const [dragId, setDragId] = useState<string | null>(null)
   const [dragOver, setDragOver] = useState<ProjectStatus | null>(null)
 
@@ -49,32 +62,48 @@ export default function ProjectsPage() {
     status: 'planned' as ProjectStatus, priority: 'medium' as ProjectPriority, deadline: '',
   })
 
+  // Per-column "how many loaded" — the Kanban paginates each status independently.
+  const [shown, setShown] = useState<Record<ProjectStatus, number>>({
+    planned: PER_COL, in_progress: PER_COL, review: PER_COL, completed: PER_COL,
+  })
   useEffect(() => {
-    async function fetchData() {
-      setLoading(true)
-      const [{ data: projectRows }, { data: customerRows }] = await Promise.all([
-        supabase.from('projects').select('*, customer:customers(*)').eq('business_id', business.id).order('created_at', { ascending: false }),
-        supabase.from('customers').select('*').eq('business_id', business.id).order('name', { ascending: true }),
-      ])
-      setProjects((projectRows || []) as ProjectWithCustomer[])
-      setCustomers((customerRows || []) as Customer[])
-      setLoading(false)
+    setShown({ planned: PER_COL, in_progress: PER_COL, review: PER_COL, completed: PER_COL })
+  }, [debouncedSearch])
+
+  // Clients: dropdown options + resolving a client-name search to ids.
+  const { data: customers, loading: customersLoading } = useCachedQuery<Customer[]>(
+    `projects-customers:${business.id}`,
+    async () => {
+      const { data } = await supabase.from('customers').select('id,name').eq('business_id', business.id).order('name', { ascending: true })
+      return (data || []) as Customer[]
+    },
+    []
+  )
+
+  const term = debouncedSearch.trim().replace(/[%,()]/g, '')
+  const columnFetcher = (status: ProjectStatus, n: number) => async (): Promise<Col> => {
+    let q = supabase.from('projects')
+      .select('id,name,description,priority,status,deadline,customer_id,created_at, customer:customers(id,name)', { count: 'exact' })
+      .eq('business_id', business.id)
+      .eq('status', status)
+    if (term) {
+      const ids = customers.filter((c) => c.name.toLowerCase().includes(term.toLowerCase())).map((c) => c.id)
+      const parts = [`name.ilike.%${term}%`]
+      if (ids.length) parts.push(`customer_id.in.(${ids.join(',')})`)
+      q = q.or(parts.join(','))
     }
-    fetchData()
-  }, [supabase, business.id])
-
-  const visible = useMemo(() => {
-    if (!search.trim()) return projects
-    const s = search.toLowerCase()
-    return projects.filter((p) => {
-      const customer = Array.isArray(p.customer) ? p.customer[0] : p.customer
-      return p.name.toLowerCase().includes(s) || (customer?.name || '').toLowerCase().includes(s)
-    })
-  }, [projects, search])
-
-  function byStatus(status: ProjectStatus) {
-    return visible.filter((p) => p.status === status)
+    const { data, count } = await q.order('created_at', { ascending: false }).range(0, n - 1)
+    return { rows: (data || []) as ProjectWithCustomer[], count: count || 0 }
   }
+
+  const qterm = term.toLowerCase()
+  const planned = useCachedQuery<Col>(`projects:${business.id}:planned:n${shown.planned}:q${qterm}`, columnFetcher('planned', shown.planned), { rows: [], count: 0 })
+  const inProgress = useCachedQuery<Col>(`projects:${business.id}:in_progress:n${shown.in_progress}:q${qterm}`, columnFetcher('in_progress', shown.in_progress), { rows: [], count: 0 })
+  const review = useCachedQuery<Col>(`projects:${business.id}:review:n${shown.review}:q${qterm}`, columnFetcher('review', shown.review), { rows: [], count: 0 })
+  const completed = useCachedQuery<Col>(`projects:${business.id}:completed:n${shown.completed}:q${qterm}`, columnFetcher('completed', shown.completed), { rows: [], count: 0 })
+
+  const columns = { planned, in_progress: inProgress, review, completed }
+  const loading = customersLoading || planned.loading || inProgress.loading || review.loading || completed.loading
 
   async function createProject() {
     if (!business || !form.name.trim()) return
@@ -93,7 +122,8 @@ export default function ProjectsPage() {
       .single()
 
     if (data) {
-      setProjects((prev) => [data as ProjectWithCustomer, ...prev])
+      const created = data as ProjectWithCustomer
+      columns[created.status].setData((d) => ({ rows: [created, ...d.rows], count: d.count + 1 }))
       await logActivity(supabase, business.id, {
         type: 'project_created', title: (data as Project).name, entity: 'project', entityId: (data as Project).id,
       })
@@ -103,9 +133,18 @@ export default function ProjectsPage() {
   }
 
   async function moveProject(projectId: string, status: ProjectStatus) {
-    const current = projects.find((p) => p.id === projectId)
-    if (!current || current.status === status) return
-    setProjects((prev) => prev.map((p) => (p.id === projectId ? { ...p, status } : p)))
+    // Find which column the card currently lives in.
+    let moved: ProjectWithCustomer | undefined
+    let from: ProjectStatus | undefined
+    for (const s of ['planned', 'in_progress', 'review', 'completed'] as ProjectStatus[]) {
+      const found = columns[s].data.rows.find((p) => p.id === projectId)
+      if (found) { moved = found; from = s; break }
+    }
+    if (!moved || !from || from === status) return
+    const card = { ...moved, status }
+    // Optimistically remove from the source column and add to the target column.
+    columns[from].setData((d) => ({ rows: d.rows.filter((p) => p.id !== projectId), count: Math.max(0, d.count - 1) }))
+    columns[status].setData((d) => ({ rows: [card, ...d.rows], count: d.count + 1 }))
     await supabase.from('projects').update({ status, updated_at: new Date().toISOString() }).eq('id', projectId)
   }
 
@@ -124,7 +163,8 @@ export default function ProjectsPage() {
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
           {COLUMNS.map((col) => {
-            const items = byStatus(col.status)
+            const colData = columns[col.status].data
+            const items = colData.rows
             return (
               <div
                 key={col.status}
@@ -140,7 +180,7 @@ export default function ProjectsPage() {
                     <span className="h-2 w-2 rounded-full" style={{ background: col.accent }} />
                     <span className="text-sm font-semibold text-white/80">{t(`projects.${col.status}`)}</span>
                   </div>
-                  <span className="text-xs text-white/35">{items.length}</span>
+                  <span className="text-xs text-white/35">{colData.count}</span>
                 </div>
 
                 <div className="flex min-h-[120px] flex-1 flex-col gap-2">
@@ -172,6 +212,14 @@ export default function ProjectsPage() {
                         </div>
                       )
                     })
+                  )}
+                  {items.length < colData.count && (
+                    <button
+                      onClick={() => setShown((s) => ({ ...s, [col.status]: s[col.status] + PER_COL }))}
+                      className="mt-1 rounded-control border border-line py-2 text-[11px] text-white/45 transition hover:border-line-strong hover:text-white/70"
+                    >
+                      Load more ({colData.count - items.length})
+                    </button>
                   )}
                 </div>
               </div>

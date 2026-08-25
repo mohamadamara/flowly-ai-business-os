@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Loader2, Megaphone, Send, Star, TrendingUp, Users } from 'lucide-react'
 import { useBusiness } from '@/lib/business-context'
+import { useCachedQuery } from '@/lib/use-cached-query'
 import { initials } from '@/lib/format'
 import type { Booking, Customer } from '@/types'
 
@@ -15,10 +16,33 @@ export default function GrowthPage() {
   const supabase = createClient()
   const { business } = useBusiness()
 
-  const [customers, setCustomers] = useState<Customer[]>([])
-  const [lapsedCustomers, setLapsedCustomers] = useState<Customer[]>([])
-  const [reviewBookings, setReviewBookings] = useState<BookingWithCustomer[]>([])
-  const [loading, setLoading] = useState(true)
+  const { data: customers, loading: customersLoading } = useCachedQuery<Customer[]>(
+    `growth-customers:${business.id}`,
+    async () => {
+      const { data } = await supabase.from('customers').select('*').eq('business_id', business.id).order('name', { ascending: true })
+      return (data || []) as Customer[]
+    },
+    []
+  )
+  const { data: lapsedCustomers, loading: lapsedLoading } = useCachedQuery<Customer[]>(
+    `growth-lapsed:${business.id}`,
+    async () => {
+      const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 30)
+      const { data } = await supabase.from('customers').select('*').eq('business_id', business.id).lt('last_visit', cutoff.toISOString()).order('last_visit', { ascending: true })
+      return (data || []) as Customer[]
+    },
+    []
+  )
+  const { data: reviewBookings, loading: reviewsLoading } = useCachedQuery<BookingWithCustomer[]>(
+    `growth-reviews:${business.id}`,
+    async () => {
+      const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 14)
+      const { data } = await supabase.from('bookings').select('*, customer:customers(*)').eq('business_id', business.id).eq('status', 'completed').gte('scheduled_at', cutoff.toISOString()).order('scheduled_at', { ascending: false })
+      return (data || []) as BookingWithCustomer[]
+    },
+    []
+  )
+  const loading = customersLoading || lapsedLoading || reviewsLoading
 
   const [reengageMessages, setReengageMessages] = useState<Record<string, string>>({})
   const [reengageSending, setReengageSending] = useState<Record<string, boolean>>({})
@@ -31,48 +55,6 @@ export default function GrowthPage() {
 
   const [reviewSending, setReviewSending] = useState<Record<string, boolean>>({})
   const [reviewSent, setReviewSent] = useState<Record<string, boolean>>({})
-
-  useEffect(() => {
-    async function fetchAll() {
-      setLoading(true)
-      try {
-        const thirtyDaysAgo = new Date()
-        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
-
-        const fourteenDaysAgo = new Date()
-        fourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 14)
-
-        const [{ data: allCustomers }, { data: lapsed }, { data: completedBookings }] = await Promise.all([
-          supabase.from('customers').select('*').eq('business_id', business.id).order('name', { ascending: true }),
-          supabase
-            .from('customers')
-            .select('*')
-            .eq('business_id', business.id)
-            .lt('last_visit', thirtyDaysAgo.toISOString())
-            .order('last_visit', { ascending: true }),
-          supabase
-            .from('bookings')
-            .select('*, customer:customers(*)')
-            .eq('business_id', business.id)
-            .eq('status', 'completed')
-            .gte('scheduled_at', fourteenDaysAgo.toISOString())
-            .order('scheduled_at', { ascending: false }),
-        ])
-
-        setCustomers((allCustomers || []) as Customer[])
-        setLapsedCustomers((lapsed || []) as Customer[])
-        setReviewBookings((completedBookings || []) as BookingWithCustomer[])
-      } catch {
-        setCustomers([])
-        setLapsedCustomers([])
-        setReviewBookings([])
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    fetchAll()
-  }, [supabase, business.id])
 
   const selectedCount = useMemo(
     () => Object.values(selectedPromoCustomers).filter(Boolean).length,

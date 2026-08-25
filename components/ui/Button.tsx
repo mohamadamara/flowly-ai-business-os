@@ -20,9 +20,9 @@ const base =
 // Premium, flat aesthetic — one confident solid accent, no neon gradients.
 const variants: Record<Variant, string> = {
   // Standard primary action — solid accent with a hairline edge for definition
-  primary: 'bg-primary text-[#fff] border border-black/10 hover:bg-[#33C2FF] active:bg-[#0092CC]',
+  primary: 'bg-primary text-[#191918] border border-black/10 hover:bg-[#D97740] active:bg-[#A94E22]',
   // Kept as the brand primary; intentionally flat (not a gradient) for a designed, Linear-like feel
-  gradient: 'bg-primary text-[#fff] border border-black/10 hover:bg-[#33C2FF] active:bg-[#0092CC]',
+  gradient: 'bg-primary text-[#191918] border border-black/10 hover:bg-[#D97740] active:bg-[#A94E22]',
   // Surface button with hairline border
   secondary: 'bg-surface text-white/80 border border-line hover:border-line-strong hover:bg-surface-hover hover:text-white',
   // Quiet, text-first action

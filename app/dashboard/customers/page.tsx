@@ -8,6 +8,7 @@ import {
 import type { Customer, CustomerTag, Invoice, Project, DocumentFile } from '@/types'
 import { logActivity } from '@/lib/activity'
 import { useBusiness } from '@/lib/business-context'
+import { useCachedQuery } from '@/lib/use-cached-query'
 import { formatCurrency, initials } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 import PageHeader from '@/components/ui/PageHeader'
@@ -31,16 +32,52 @@ function tagVariant(tag: CustomerTag) {
   return 'neutral' as const
 }
 
+// Debounce a value so we don't fire a DB query on every keystroke.
+function useDebounced<T>(value: T, ms: number): T {
+  const [v, setV] = useState(value)
+  useEffect(() => {
+    const id = setTimeout(() => setV(value), ms)
+    return () => clearTimeout(id)
+  }, [value, ms])
+  return v
+}
+
+const PAGE_SIZE = 24
+
 export default function ClientsPage() {
   const supabase = createClient()
   const { t } = useT()
   const { business } = useBusiness()
 
-  const [customers, setCustomers] = useState<Customer[]>([])
-  const [loading, setLoading] = useState(true)
-
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<FilterPill>('all')
+  const [page, setPage] = useState(0)
+  const debouncedSearch = useDebounced(search, 300)
+
+  // Reset to the first page whenever the search term or filter changes.
+  useEffect(() => { setPage(0) }, [debouncedSearch, filter])
+
+  // Server-side pagination + search + filter. Only the visible page (24 rows,
+  // required columns only) is downloaded; cache key includes page/filter/search
+  // so each page/filter combo is cached independently.
+  const { data: pageData, setData: setPageData, loading } = useCachedQuery<{ rows: Customer[]; count: number }>(
+    `customers:${business.id}:p${page}:f${filter}:q${debouncedSearch.trim().toLowerCase()}`,
+    async () => {
+      let q = supabase.from('customers')
+        .select('id,name,tag,email,phone,total_spent,last_visit,notes', { count: 'exact' })
+        .eq('business_id', business.id)
+      if (filter !== 'all') q = q.eq('tag', filter)
+      const term = debouncedSearch.trim().replace(/[%,()]/g, '')
+      if (term) q = q.or(`name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%`)
+      const from = page * PAGE_SIZE
+      const { data, count } = await q.order('created_at', { ascending: false }).range(from, from + PAGE_SIZE - 1)
+      return { rows: (data || []) as Customer[], count: count || 0 }
+    },
+    { rows: [], count: 0 }
+  )
+  const customers = pageData.rows
+  const total = pageData.count
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   const [showAddModal, setShowAddModal] = useState(false)
   const [addForm, setAddForm] = useState({ name: '', phone: '', email: '', tag: 'new' as CustomerTag })
@@ -50,28 +87,6 @@ export default function ClientsPage() {
   const [clientProjects, setClientProjects] = useState<Project[]>([])
   const [clientInvoices, setClientInvoices] = useState<Invoice[]>([])
   const [clientDocs, setClientDocs] = useState<DocumentFile[]>([])
-
-  useEffect(() => {
-    async function fetchData() {
-      setLoading(true)
-      const { data: rows } = await supabase
-        .from('customers').select('*').eq('business_id', business.id).order('created_at', { ascending: false })
-      setCustomers((rows || []) as Customer[])
-      setLoading(false)
-    }
-    fetchData()
-  }, [supabase, business.id])
-
-  const filtered = useMemo(() => {
-    return customers.filter((c) => {
-      if (filter !== 'all' && c.tag !== filter) return false
-      if (search.trim()) {
-        const s = search.toLowerCase()
-        return c.name.toLowerCase().includes(s) || (c.phone || '').toLowerCase().includes(s) || (c.email || '').toLowerCase().includes(s)
-      }
-      return true
-    })
-  }, [customers, filter, search])
 
   async function createCustomer() {
     if (!business || !addForm.name.trim()) return
@@ -88,7 +103,8 @@ export default function ClientsPage() {
       .single()
 
     if (data) {
-      setCustomers((prev) => [data as Customer, ...prev])
+      // Optimistically show the new client at the top of the current page.
+      setPageData((d) => ({ rows: [data as Customer, ...d.rows].slice(0, PAGE_SIZE), count: d.count + 1 }))
       await logActivity(supabase, business.id, {
         type: 'client_added', title: (data as Customer).name, entity: 'client', entityId: (data as Customer).id,
       })
@@ -119,7 +135,7 @@ export default function ClientsPage() {
     await supabase.from('customers').update({ tag: newTag }).eq('id', selected.id)
     const updated = { ...selected, tag: newTag }
     setSelected(updated)
-    setCustomers((prev) => prev.map((c) => (c.id === selected.id ? updated : c)))
+    setPageData((d) => ({ ...d, rows: d.rows.map((c) => (c.id === selected.id ? updated : c)) }))
   }
 
   async function handleNotesBlur(newNotes: string) {
@@ -127,7 +143,7 @@ export default function ClientsPage() {
     await supabase.from('customers').update({ notes: newNotes.trim() || null }).eq('id', selected.id)
     const updated = { ...selected, notes: newNotes.trim() || null }
     setSelected(updated)
-    setCustomers((prev) => prev.map((c) => (c.id === selected.id ? updated : c)))
+    setPageData((d) => ({ ...d, rows: d.rows.map((c) => (c.id === selected.id ? updated : c)) }))
   }
 
   const clientRevenue = useMemo(
@@ -169,7 +185,7 @@ export default function ClientsPage() {
 
       {loading ? (
         <div className="rounded-card border border-line bg-surface p-10 text-center text-white/60">{t('common.loading')}</div>
-      ) : filtered.length === 0 ? (
+      ) : customers.length === 0 ? (
         <EmptyState
           icon={<Users size={20} />}
           title={t('clients.empty.title')}
@@ -178,7 +194,7 @@ export default function ClientsPage() {
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((customer) => (
+          {customers.map((customer) => (
             <button
               key={customer.id}
               onClick={() => openClient(customer)}
@@ -208,6 +224,17 @@ export default function ClientsPage() {
               </div>
             </button>
           ))}
+        </div>
+      )}
+
+      {/* Pagination */}
+      {!loading && total > PAGE_SIZE && (
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <span className="text-white/45">{total} total · page {page + 1} of {totalPages}</span>
+          <div className="flex gap-2">
+            <Button variant="secondary" onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>Previous</Button>
+            <Button variant="secondary" onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))} disabled={page >= totalPages - 1}>Next</Button>
+          </div>
         </div>
       )}
 

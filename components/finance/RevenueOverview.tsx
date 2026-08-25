@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Wallet, Plus, ArrowUpCircle, ArrowDownCircle, Trash2, Scale } from 'lucide-react'
 import type { Customer, Expense, ExpenseCategory, Invoice } from '@/types'
 import { logActivity } from '@/lib/activity'
 import { useBusiness } from '@/lib/business-context'
+import { useCachedQuery } from '@/lib/use-cached-query'
 import { formatCurrency } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 import Badge from '@/components/ui/Badge'
@@ -43,9 +44,23 @@ export default function RevenueOverview() {
   const { t } = useT()
   const { business } = useBusiness()
 
-  const [invoices, setInvoices] = useState<InvoiceWithCustomer[]>([])
-  const [expenses, setExpenses] = useState<Expense[]>([])
-  const [loading, setLoading] = useState(true)
+  const { data: invoices, loading: invoicesLoading } = useCachedQuery<InvoiceWithCustomer[]>(
+    `finance-invoices:${business.id}`,
+    async () => {
+      const { data } = await supabase.from('invoices').select('*, customer:customers(*)').eq('business_id', business.id).eq('status', 'paid').order('created_at', { ascending: false })
+      return (data || []) as InvoiceWithCustomer[]
+    },
+    []
+  )
+  const { data: expenses, setData: setExpenses, loading: expensesLoading } = useCachedQuery<Expense[]>(
+    `finance-expenses:${business.id}`,
+    async () => {
+      const { data } = await supabase.from('expenses').select('*').eq('business_id', business.id).order('spent_at', { ascending: false })
+      return (data || []) as Expense[]
+    },
+    []
+  )
+  const loading = invoicesLoading || expensesLoading
   const [tab, setTab] = useState<'all' | 'in' | 'out'>('all')
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
 
@@ -55,23 +70,6 @@ export default function RevenueOverview() {
     name: '', amount: '', category: 'other' as ExpenseCategory,
     spent_at: new Date().toISOString().slice(0, 10), notes: '',
   })
-
-  useEffect(() => {
-    async function fetchData() {
-      setLoading(true)
-      const [{ data: invoiceRows }, { data: expenseRows }] = await Promise.all([
-        supabase.from('invoices').select('*, customer:customers(*)')
-          .eq('business_id', business.id).eq('status', 'paid')
-          .order('created_at', { ascending: false }),
-        supabase.from('expenses').select('*')
-          .eq('business_id', business.id).order('spent_at', { ascending: false }),
-      ])
-      setInvoices((invoiceRows || []) as InvoiceWithCustomer[])
-      setExpenses((expenseRows || []) as Expense[])
-      setLoading(false)
-    }
-    fetchData()
-  }, [supabase, business.id])
 
   const transactions = useMemo<Transaction[]>(() => {
     const moneyIn: Transaction[] = invoices.map((inv) => ({
@@ -165,7 +163,7 @@ export default function RevenueOverview() {
           label="Net profit"
           value={formatCurrency(net)}
           icon={<Scale size={16} />}
-          accent={net >= 0 ? '#00B4FF' : '#EF4444'}
+          accent={net >= 0 ? '#C15F2B' : '#EF4444'}
           delta={net >= 0 ? 'You are earning more than you spend' : 'Spending is higher than income'}
           deltaTone={net >= 0 ? 'up' : 'down'}
         />

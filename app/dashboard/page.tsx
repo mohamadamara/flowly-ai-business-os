@@ -35,7 +35,7 @@ export default async function DashboardHomePage() {
         action={
           <Link
             href="/onboarding"
-            className="inline-flex items-center gap-2 rounded-control bg-primary px-5 py-2.5 text-sm font-medium text-[#fff] transition-colors hover:bg-[#33C2FF]"
+            className="inline-flex items-center gap-2 rounded-control bg-primary px-5 py-2.5 text-sm font-medium text-[#191918] transition-colors hover:bg-[#D97740]"
           >
             Complete setup
           </Link>

@@ -42,5 +42,10 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
+  // Only run auth middleware where its logic actually applies:
+  //  - /dashboard, /onboarding : redirect unauthenticated users to /login (+ refresh session)
+  //  - /login, /signup         : redirect already-authenticated users to /dashboard
+  // Public pages (/, /privacy, /terms, /demo), API routes and static assets
+  // no longer pay for a Supabase getUser() call on every request.
+  matcher: ['/dashboard/:path*', '/onboarding/:path*', '/login', '/signup'],
 }

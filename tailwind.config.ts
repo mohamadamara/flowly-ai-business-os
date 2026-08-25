@@ -21,8 +21,8 @@ const config: Config = {
     extend: {
       colors: {
         // ── Legacy tokens (kept for backward compatibility) ──
-        'flow-blue': '#00B4FF',
-        'flow-purple': '#7B2FFF',
+        'flow-blue': '#C15F2B',
+        'flow-purple': '#8A4620',
         dark: '#080810',
         'dark-2': '#0E0E1A',
         'dark-3': '#141422',
@@ -38,8 +38,8 @@ const config: Config = {
         'surface-2': 'rgb(var(--surface-2-rgb) / <alpha-value>)',
         line: 'var(--line)',
         'line-strong': 'var(--line-strong)',
-        primary: '#00B4FF',
-        secondary: '#7B2FFF',
+        primary: '#C15F2B',
+        secondary: '#8A4620',
         success: '#22C55E',
         warning: '#F59E0B',
         danger: '#EF4444',
@@ -73,8 +73,8 @@ const config: Config = {
       boxShadow: {
         card: '0 1px 2px rgba(0,0,0,0.35)',
         elevated: '0 8px 30px rgba(0,0,0,0.45)',
-        'glow-primary': '0 0 24px rgba(0,180,255,0.22)',
-        'glow-active': '0 0 20px rgba(0,180,255,0.14)',
+        'glow-primary': '0 0 24px rgba(193,95,43,0.24)',
+        'glow-active': '0 0 20px rgba(193,95,43,0.16)',
       },
       zIndex: {
         topbar: '30',

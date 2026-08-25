@@ -25,8 +25,8 @@ export type ActivityType =
 type ActivityConfig = { icon: LucideIcon; color: string; verb: string }
 
 export const ACTIVITY_CONFIG: Record<ActivityType, ActivityConfig> = {
-  client_added: { icon: UserPlus, color: '#00B4FF', verb: 'Client added' },
-  project_created: { icon: FolderPlus, color: '#7B2FFF', verb: 'Project created' },
+  client_added: { icon: UserPlus, color: '#C15F2B', verb: 'Client added' },
+  project_created: { icon: FolderPlus, color: '#8A4620', verb: 'Project created' },
   task_completed: { icon: CheckCircle2, color: '#22C55E', verb: 'Task completed' },
   invoice_paid: { icon: Receipt, color: '#22C55E', verb: 'Invoice paid' },
   document_uploaded: { icon: Upload, color: '#F59E0B', verb: 'Document uploaded' },

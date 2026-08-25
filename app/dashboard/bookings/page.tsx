@@ -1,9 +1,10 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { Plus, Search, Calendar, Clock, Check, X, ChevronLeft, ChevronRight, MoreVertical, AlertCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useBusiness } from '@/lib/business-context'
+import { useCachedQuery } from '@/lib/use-cached-query'
 import { formatCurrency } from '@/lib/format'
 import type { Booking, BookingStatus, Customer, Service } from '@/types'
 
@@ -17,18 +18,27 @@ function statusBadgeClass(status: BookingStatus) {
   return 'bg-white/10 text-white/40'
 }
 
+// Debounce a value so we don't fire a DB query on every keystroke.
+function useDebounced<T>(value: T, ms: number): T {
+  const [v, setV] = useState(value)
+  useEffect(() => {
+    const id = setTimeout(() => setV(value), ms)
+    return () => clearTimeout(id)
+  }, [value, ms])
+  return v
+}
+
+const PAGE_SIZE = 25
+
 export default function BookingsPage() {
   const supabase = createClient()
   const { business } = useBusiness()
-  const [bookings, setBookings] = useState<Booking[]>([])
-  const [customers, setCustomers] = useState<Customer[]>([])
-  const [services, setServices] = useState<Service[]>([])
   const [filter, setFilter] = useState<FilterTab>('upcoming')
   const [search, setSearch] = useState('')
-  const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState(0)
+  const debouncedSearch = useDebounced(search, 300)
+  useEffect(() => { setPage(0) }, [debouncedSearch, filter])
   const [showModal, setShowModal] = useState(false)
-  
-  // View mode switcher states
   const [viewMode, setViewMode] = useState<'list' | 'week'>('list')
   const [currentWeekStart, setCurrentWeekStart] = useState(() => {
     const d = new Date()
@@ -37,6 +47,62 @@ export default function BookingsPage() {
     return new Date(d.setDate(diff))
   })
 
+  // Clients (picker + search resolution) and services (dropdown + autofill) — narrow columns.
+  const { data: customers, loading: customersLoading } = useCachedQuery<Customer[]>(
+    `bookings-customers:${business.id}`,
+    async () => {
+      const { data } = await supabase.from('customers').select('id,name,phone').eq('business_id', business.id).order('name', { ascending: true })
+      return (data || []) as Customer[]
+    },
+    []
+  )
+  const { data: services, loading: servicesLoading } = useCachedQuery<Service[]>(
+    `bookings-services:${business.id}`,
+    async () => {
+      const { data } = await supabase.from('services').select('id,name,price,duration_min').eq('business_id', business.id).order('name', { ascending: true })
+      return (data || []) as Service[]
+    },
+    []
+  )
+
+  // Bookings: Week view fetches only the visible week; List view paginates per status tab + search.
+  const term = debouncedSearch.trim().replace(/[%,()]/g, '')
+  const weekKey = (() => { const d = new Date(currentWeekStart); d.setHours(0, 0, 0, 0); return d.toISOString() })()
+  const BOOKING_SELECT = 'id,scheduled_at,duration_min,status,price,service_name,customer_id,ai_created, customer:customers(id,name)'
+  const { data: pageData, setData: setPageData, loading: bookingsLoading, refetch: refetchBookings } = useCachedQuery<{ rows: Booking[]; count: number }>(
+    viewMode === 'week' ? `bookings:${business.id}:week:${weekKey}` : `bookings:${business.id}:list:p${page}:f${filter}:q${term.toLowerCase()}`,
+    async () => {
+      if (viewMode === 'week') {
+        const ws = new Date(currentWeekStart); ws.setHours(0, 0, 0, 0)
+        const we = new Date(ws); we.setDate(ws.getDate() + 7)
+        const { data } = await supabase.from('bookings').select(BOOKING_SELECT)
+          .eq('business_id', business.id)
+          .gte('scheduled_at', ws.toISOString()).lt('scheduled_at', we.toISOString())
+          .order('scheduled_at', { ascending: true })
+        const rows = (data || []) as unknown as Booking[]
+        return { rows, count: rows.length }
+      }
+      let q = supabase.from('bookings').select(BOOKING_SELECT, { count: 'exact' }).eq('business_id', business.id)
+      if (filter === 'upcoming') q = q.eq('status', 'confirmed')
+      else if (filter === 'completed') q = q.eq('status', 'completed')
+      else q = q.in('status', ['cancelled', 'no-show'])
+      if (term) {
+        const ids = customers.filter((c) => c.name.toLowerCase().includes(term.toLowerCase())).map((c) => c.id)
+        const parts = [`service_name.ilike.%${term}%`]
+        if (ids.length) parts.push(`customer_id.in.(${ids.join(',')})`)
+        q = q.or(parts.join(','))
+      }
+      const from = page * PAGE_SIZE
+      const { data, count } = await q.order('scheduled_at', { ascending: true }).range(from, from + PAGE_SIZE - 1)
+      return { rows: (data || []) as unknown as Booking[], count: count || 0 }
+    },
+    { rows: [], count: 0 }
+  )
+  const bookings = pageData.rows
+  const totalCount = pageData.count
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE))
+  const loading = bookingsLoading || customersLoading || servicesLoading
+  
   // Dropdown menus state
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null)
 
@@ -50,53 +116,6 @@ export default function BookingsPage() {
     notes: '',
     price: '',
     duration_min: '60',
-  })
-
-  // Fetch initial data
-  useEffect(() => {
-    async function fetchData() {
-      const [{ data: bookingsData }, { data: customersData }, { data: servicesData }] = await Promise.all([
-        supabase
-          .from('bookings')
-          .select('*, customer:customers(*), service:services(*)')
-          .eq('business_id', business.id)
-          .order('scheduled_at', { ascending: true }),
-        supabase
-          .from('customers')
-          .select('*')
-          .eq('business_id', business.id)
-          .order('name', { ascending: true }),
-        supabase
-          .from('services')
-          .select('*')
-          .eq('business_id', business.id)
-          .order('name', { ascending: true }),
-      ])
-
-      setBookings(bookingsData || [])
-      setCustomers(customersData || [])
-      setServices(servicesData || [])
-      setLoading(false)
-    }
-
-    fetchData()
-  }, [supabase, business.id])
-
-  const filteredBookings = bookings.filter((b) => {
-    // Filter by status
-    if (filter === 'upcoming' && b.status !== 'confirmed') return false
-    if (filter === 'completed' && b.status !== 'completed') return false
-    if (filter === 'cancelled' && (b.status !== 'cancelled' && b.status !== 'no-show')) return false
-
-    // Filter by search
-    if (search) {
-      const customerName = b.customer?.name?.toLowerCase() || ''
-      const serviceName = b.service_name?.toLowerCase() || ''
-      const searchLower = search.toLowerCase()
-      if (!customerName.includes(searchLower) && !serviceName.includes(searchLower)) return false
-    }
-
-    return true
   })
 
   // Service Selection Auto-fill handler
@@ -132,15 +151,8 @@ export default function BookingsPage() {
       setShowModal(false)
       setFormData({ customer_id: '', service_id: '', date: '', time: '', notes: '', price: '', duration_min: '60' })
       setCustomerSearchQuery('')
-
-      // Refresh bookings
-      const { data: bookingsData } = await supabase
-        .from('bookings')
-        .select('*, customer:customers(*), service:services(*)')
-        .eq('business_id', business.id)
-        .order('scheduled_at', { ascending: true })
-
-      setBookings(bookingsData || [])
+      // Refetch the current view (list page or the visible week).
+      refetchBookings()
     }
   }
 
@@ -149,8 +161,9 @@ export default function BookingsPage() {
       .from('bookings')
       .update({ status: newStatus, updated_at: new Date().toISOString() })
       .eq('id', bookingId)
-
-    setBookings(bookings.map((b) => (b.id === bookingId ? { ...b, status: newStatus } : b)))
+    // Instant badge change, then reconcile (a status change can move a booking out of the active tab).
+    setPageData((d) => ({ ...d, rows: d.rows.map((b) => (b.id === bookingId ? { ...b, status: newStatus } : b)) }))
+    refetchBookings()
   }
 
   function groupBookingsByDate(bookingsList: Booking[]) {
@@ -167,7 +180,7 @@ export default function BookingsPage() {
     return groups
   }
 
-  const grouped = groupBookingsByDate(filteredBookings)
+  const grouped = groupBookingsByDate(bookings)
 
   // Week View Calculations & Navigation
   const weekDays = useMemo(() => {
@@ -305,7 +318,7 @@ export default function BookingsPage() {
           <div className="mt-4 space-y-6">
             {loading ? (
               <div className="text-center py-8 text-white/40">Loading bookings...</div>
-            ) : filteredBookings.length === 0 ? (
+            ) : bookings.length === 0 ? (
               <div className="rounded-2xl border border-white/10 bg-[#0E0E1A] px-5 py-8 text-center">
                 <Calendar className="mx-auto text-white/30" size={32} />
                 <p className="mt-3 text-sm text-white/70">No bookings found</p>
@@ -425,6 +438,17 @@ export default function BookingsPage() {
               ))
             )}
           </div>
+
+          {/* Pagination (list view) */}
+          {!loading && totalCount > PAGE_SIZE && (
+            <div className="mt-4 flex items-center justify-between gap-3 text-sm">
+              <span className="text-white/45">{totalCount} total · page {page + 1} of {totalPages}</span>
+              <div className="flex gap-2">
+                <button onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0} className="rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold text-white/70 hover:bg-white/5 disabled:opacity-40">Previous</button>
+                <button onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))} disabled={page >= totalPages - 1} className="rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold text-white/70 hover:bg-white/5 disabled:opacity-40">Next</button>
+              </div>
+            </div>
+          )}
         </>
       )}
 

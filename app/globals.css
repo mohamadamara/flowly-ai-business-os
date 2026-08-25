@@ -4,8 +4,9 @@
 
 :root {
   /* ── Legacy tokens (kept for backward compatibility) ── */
-  --blue: #00B4FF;
-  --purple: #7B2FFF;
+  /* Brand accent is now the warm "operations" rust (was cyan/purple). */
+  --blue: #C15F2B;
+  --purple: #8A4620;
   --dark: #080810;
   --dark-2: #0E0E1A;
   --dark-3: #141422;
@@ -39,8 +40,8 @@
   --line-strong: rgba(255,255,255,0.10);
 
   /* Brand + semantic */
-  --color-primary: #00B4FF;
-  --color-secondary: #7B2FFF;
+  --color-primary: #C15F2B;
+  --color-secondary: #8A4620;
   --color-success: #22C55E;
   --color-warning: #F59E0B;
   --color-danger: #EF4444;
@@ -81,7 +82,7 @@
   /* Shadows */
   --shadow-card: 0 1px 2px rgba(0,0,0,0.30);
   --shadow-elevated: 0 12px 32px -8px rgba(0,0,0,0.55);
-  --shadow-glow-primary: 0 0 24px rgba(0,180,255,0.18);
+  --shadow-glow-primary: 0 0 24px rgba(193,95,43,0.20);
 
   /* Motion */
   --motion-fast: 120ms;
@@ -207,7 +208,7 @@ button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: poi
 
 /* Keyboard navigation — visible focus ring on any focusable element that isn't styling its own */
 :focus-visible {
-  outline: 2px solid rgba(0, 180, 255, 0.75);
+  outline: 2px solid rgba(193, 95, 43, 0.75);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -223,7 +224,8 @@ html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 body { letter-spacing: -0.011em; }
 h1, h2, h3, h4 { letter-spacing: -0.02em; }
 
-.font-syne { font-family: 'Syne', sans-serif !important; }
+/* Heading font is now Archivo to match the operations design (was Syne). */
+.font-syne { font-family: 'Archivo', sans-serif !important; }
 .font-inter { font-family: 'Inter', sans-serif !important; }
 .font-dm   { font-family: 'Inter', sans-serif !important; }
 .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace !important; }
@@ -270,8 +272,8 @@ h1, h2, h3, h4 { letter-spacing: -0.02em; }
 }
 
 /* Glow */
-.glow-blue   { box-shadow: 0 0 40px rgba(0,180,255,0.15); }
-.glow-purple { box-shadow: 0 0 40px rgba(123,47,255,0.15); }
+.glow-blue   { box-shadow: 0 0 40px rgba(193,95,43,0.16); }
+.glow-purple { box-shadow: 0 0 40px rgba(138,70,32,0.15); }
 
 /* Cards */
 .card {

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Building, CreditCard, Lock, Loader2, Save } from 'lucide-react'
 import type { BusinessCategory } from '@/types'
@@ -8,6 +8,7 @@ import Toast from '@/components/ui/Toast'
 import PayPalBilling from '@/components/billing/PayPalBilling'
 import PageHeader from '@/components/ui/PageHeader'
 import { useBusiness } from '@/lib/business-context'
+import { useCachedQuery } from '@/lib/use-cached-query'
 import { useT } from '@/lib/i18n'
 import Button from '@/components/ui/Button'
 
@@ -28,12 +29,27 @@ export default function SettingsPage() {
   const { t } = useT()
   const { business } = useBusiness()
   const [activeTab, setActiveTab] = useState<TabType>('workspace')
-  const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null)
 
-  const [form, setForm] = useState({ name: '', phone: '', whatsapp_number: '', email: '', category: 'other' as BusinessCategory, address: '' })
-  const [stats, setStats] = useState({ customers: 0, projects: 0, invoices: 0 })
+  // Form seeds instantly from the shared business context (no fetch needed).
+  const [form, setForm] = useState({
+    name: business.name || '', phone: business.phone || '', whatsapp_number: business.whatsapp_number || '',
+    email: business.email || '', category: (business.category || 'other') as BusinessCategory, address: business.address || '',
+  })
+
+  const { data: stats, loading } = useCachedQuery(
+    `settings-stats:${business.id}`,
+    async () => {
+      const [{ count: customers }, { count: projects }, { count: invoices }] = await Promise.all([
+        supabase.from('customers').select('*', { count: 'exact', head: true }).eq('business_id', business.id),
+        supabase.from('projects').select('*', { count: 'exact', head: true }).eq('business_id', business.id),
+        supabase.from('invoices').select('*', { count: 'exact', head: true }).eq('business_id', business.id),
+      ])
+      return { customers: customers || 0, projects: projects || 0, invoices: invoices || 0 }
+    },
+    { customers: 0, projects: 0, invoices: 0 }
+  )
 
   const [pw, setPw] = useState('')
   const [pw2, setPw2] = useState('')
@@ -41,30 +57,6 @@ export default function SettingsPage() {
   function showToast(message: string, type: 'success' | 'error' | 'info' = 'success') {
     setToast({ message, type })
   }
-
-  useEffect(() => {
-    async function loadData() {
-      setLoading(true)
-      try {
-        setForm({
-          name: business.name || '', phone: business.phone || '', whatsapp_number: business.whatsapp_number || '',
-          email: business.email || '', category: business.category || 'other', address: business.address || '',
-        })
-
-        const [{ count: customers }, { count: projects }, { count: invoices }] = await Promise.all([
-          supabase.from('customers').select('*', { count: 'exact', head: true }).eq('business_id', business.id),
-          supabase.from('projects').select('*', { count: 'exact', head: true }).eq('business_id', business.id),
-          supabase.from('invoices').select('*', { count: 'exact', head: true }).eq('business_id', business.id),
-        ])
-        setStats({ customers: customers || 0, projects: projects || 0, invoices: invoices || 0 })
-      } catch {
-        showToast('Something went wrong. Please reload.', 'error')
-      } finally {
-        setLoading(false)
-      }
-    }
-    loadData()
-  }, [supabase, business])
 
   async function handleSaveWorkspace() {
     if (!business || saving) return
